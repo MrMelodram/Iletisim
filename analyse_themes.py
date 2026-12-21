@@ -183,7 +183,7 @@ GENERIC = {
 # Mots exclus AVANT kazı dans la phrase (terrassement, infrastructure...)
 _KAZI_AVANT = (r"t[üu]nel|baraj|asfalt|dolgu|TBM|metro|peynir|sulama|in[şs]aat|[şs]antiye"
                r"|makine\w*|makinal\w*|h[ıi]z[ıi]\w*|metre\b|metrek[üu]p"
-               r"|enkaz\w*|Altyap[ıi]\w*|üst\s+yap[ıi]\w*|karayol\w*|D-100")
+               r"|enkaz\w*|Altyap[ıi]\w*|üst\s+yap[ıi]\w*|karayol\w*|D-100|TOKİ|\bsel\b")
 # Mots exclus APRÈS kazı dans la phrase
 _KAZI_APRES = _KAZI_AVANT
 # "kazı" ancré en début de PHRASE + lookaheads immédiats après kazı
@@ -201,9 +201,10 @@ REGEX_PRE = {
     r"|Kongre\s+Merkez\w*|M[üu]ft[üu]l\w*|Atletizm\s+Pist\w*|Pist\w*|ba[şs]ta\s+olmak\s+üzere"
     r"|Gençlik\s+Merkez\w*|Halk\s+Eğitim|M[üu]d[üu]rl[üu]k|Garı|Gari\b|sakin\w*"
     r"|Çiçek\s+Bahçesi|Umut\s+Evi|Şube\w*|Kızılay|Sosyal\s+Tesis\w*|ve\s+Karatay\s+Belediye\w*"
-    r"|gönüllü\w*|Başkan\w*|Birim\w*))"
-    r"(?!\s*[/]?\s*(?:\w+\s+){0,5}(?:İlkokul|Ortaokul|Lise\w*|Okul\w*|Mesleki))"
-    r"(?![^\n.]{0,40}(?:Eğitim\s+Vak\w*|Eğitim\s+Merkez\w*|Gençlik\s+Koordinatörü|Değerler\s+Eğitimi?))"
+    r"|gönüllü\w*|Başkan\w*|Birim\w*|Yüzme\s+Havuz\w*|Vefa\s+Destek\w*|Kütüphan\w*|Şivlilik|Çocuk\s+Festival\w*|olarak))"
+    r"(?!\s*[/]?\s*(?:\w+\s+){0,5}(?:İlkokul|Ortaokul|Lise\w*|Okul\w*|Mesleki|\d+\.))"
+    r"(?!\s*,\s*\w+\s+ve\s+\w+\s+Belediye\w*)"
+    r"(?![^\n.]{0,40}(?:Eğitim\s+Vak\w*|Eğitim\s+Merkez\w*|Gençlik\s+Koordinatörü|Değerler\s+Eğitimi?|Yüzme\s+Havuz|Şehir\s+Kütüphane|Vefa\s+Destek|Çocuk\s+Festival|Mesleki\s+Eğitim))"
     r"|Roma [İi]mparatorlu[ğg]u|Antik Roma|Bizans"
     r"|\bHun(?:lar)?\b(?!\s+(?:Sen|Manet)\b)"
     r"|Orhun\s+(?:Yaz[ıi]tlar|Abideler|An[ıi]tlar|Kitabeler)|Orhun['’](?:da|de|dan|den)"
@@ -213,7 +214,7 @@ REGEX_PRE = {
     r"|\bBeylik(?!düzü|ova)(?!\s+tabanca)\w*"
     r"|Mo[ğg]ol(?!istan)(?![^\n.]{0,40}(?:Mantı|yarış))\w*"
     r"|Karahanl[ıi]|Gazneli"
-    r"|Eyy[üu]bi(?!ye\b)\w*(?!\s+(?:Sosyal\s+Tesis|Anadolu\s+İmam|İlkokul|Ortaokul|Okul\w*|Havaliman\w*))"
+    r"|Eyy[üu]bi(?!ye\b)(?!yeli\b)\w*(?!\s+(?:Sosyal\s+Tesis|Anadolu\s+İmam|İlkokul|Ortaokul|Okul\w*|Havaliman\w*))"
     r"(?![^\n.]{0,40}(?:çizgi\s+film|Tarzan))"
     r"|Selahaddin\s+Eyy[üu]bi(?!\s+(?:Sosyal\s+Tesis|Anadolu\s+İmam|İlkokul|Ortaokul|Okul\w*|Havaliman\w*))"
     r"(?![^\n.]{0,40}(?:çizgi\s+film|Tarzan))"
@@ -223,26 +224,27 @@ REGEX_PRE = {
     r"|Meng[üu][çc]eko[ğg]ullar[ıi]\w*"
     r"|Pe[çc]enek|K[ıi]p[çc]ak|[İi]lhanl[ıi]"
     r"|\bArkeolog\w*|H[öo]y[üu][ğg]\w*|Sarn[ıi][çc]\w*"
-    r"|(?<!gastronomik bir )(?<!zengin )Mozaik\w*(?!\s+sanatç)"
+    r"|(?<!gastronomik bir )(?<!zengin )Mozaik\w*(?!\s+sanat\w*)(?![^\n.]{0,40}(?:atölye|ergoterapi|drama|hasır|örgü|ipek|dokuma|saf\s+sıvı|filografi|ahşap|oyma|iğne))"
     r"|Alacah[öo]y[üu]k|[Çç]atalh[öo]y[üu]k|G[öo]beklitepe"
     r"|Antik\s+[Kk]ent\w*"
     r"|" + _KAZI +
     r"|Emir Timur|Timur Han|Timur'un|Tamerlan|Timur\s+Lenk"
     r"|(?<!Hüseyin Avni )(?<!Nadir )(?<!Ali )(?<!Fatma )(?<!Hüseyin )Alparslan"
-    r"(?!\s+(?:Bayraktar|Tür[kk]eş|Üniversite\w*|Feribot\w*|KILINÇ|Kurt|Çelebi|Kurtoğlu|Kavaklıoğlu|Şahin)\b)"
+    r"(?!\s+(?:Bayraktar|Tür[kk]eş|Üniversite\w*|Feribot\w*|KILINÇ|Kurt|Çelebi|Kurtoğlu|Kavaklıoğlu|Şahin|Yazıcı)\b)(?!\s+(?:Kültür\s+Evi|İmam\s+Hatip))"
     r"(?![^\n.]{0,60}(?:kız\s+yurdu|Tekstilkent|Havaliman\w*|Feribot\w*))"
     r"|Alp Arslan"
     r"|Tu[ğg]rul\s+Bey\w*|Sultan\s+Tu[ğg]rul"
     r"|Ertu[ğg]rul\s+(?:Gazi|Bey|Baba)\w*(?!\s+(?:Merkez\w*|Spor|Kulüp|Dernek\w*|Kadın\s+Destek))"
     r"(?![^\n.]{0,60}(?:Kadın\s+Destek|Aile\s+Eğitim\s+Merkez))"
     r"|Melikşah(?!\s+(?:Mahalle\w*|Arslan\b))"
-    r"|Nizam[üu]lm[üu]lk|Malazgirt\b(?!\s+(?:Bulvar|Cadde|Sokak|Belediye\w*|İlçe\w*|ilçe\w*)\w*)"
+    r"|Nizam[üu]lm[üu]lk|Malazgirt\b(?!\s+(?:Bulvar|Cadde|Sokak|Belediye\w*|İlçe\w*|ilçe\w*)\w*)(?!\s*(?:Özel\s+Eğitim\w*|Okul\w*))"
     r"(?!\s*,)(?![^\n.]{0,40}(?:Aile\s+Destek\s+Merkez|ADEM|Küçük\s+Sanayi))"
     r"|Ankara Sava[şs][ıi]|(?<!\d)1071(?!\d)"
     r"|Cengiz\s+Han|Chinggis\s+Han|Gengis\s+Khan"
     r"|Ayd[ıi]no[ğg]lu|Umur\s+Bey"
     r"|K[öo]se\s+Da[ğg]|Yass[ıi]çemen|Miryokefalon|Manzikert|Seljuq"
-    r"|Saltuklu|Saltuk[ıi]lar|Ahlat[şs]ahlar|Efes\s+Antik|Ephèse|Ephesos|Efes\s+harabe"   # FN Saltuklu, Ahlatşahlar, Ephèse
+    r"|Saltuklu(?!\s+mahall\w*)|Saltuk[ıi]lar|Ahlat[şs]ahlar|Efes\s+Antik|Ephèse|Ephesos|Efes\s+harabe"
+    r"|Urartu\w*|S[üu]mela|Frigya|Frig\s+(?:Dönemi|Vadisi)|Ani\s+Ören|Ani\s+Harabeleri|Milet\s+Müze"   # FN v6
     r")"
 ),
     'fr': (
