@@ -245,6 +245,13 @@ REGEX_PRE = {
     r"|K[öo]se\s+Da[ğg]|Yass[ıi]çemen|Miryokefalon|Manzikert|Seljuq"
     r"|Saltuklu(?!\s+mahall\w*)|Saltuk[ıi]lar|Ahlat[şs]ahlar|Efes\s+Antik|Ephèse|Ephesos|Efes\s+harabe"
     r"|Urartu\w*|S[üu]mela|Frigya|Frig\s+(?:Dönemi|Vadisi)|Ani\s+Ören|Ani\s+Harabeleri|Milet\s+Müze"   # FN v6
+    r"|\bHitit\w*(?!\s+Üniversite\w*)"
+    r"|Hattuşa\w*|Hattusa\w*"
+    r"|\bEfes\b(?!\s*-\d)(?!\s+Tatbikat\w*)"
+    r"|\bSümer(?:ler\w*|ce)\b"
+    r"|\bZerzevan\w*"
+    r"|\bArtuklu(?!\s+Üniversite\w*)(?!['’]da\b)"
+    r"|\bTroya\b(?!\s+(?:Kültür\s+Merkez\w*|Operas\w*))"
     r")"
 ),
     'fr': (
