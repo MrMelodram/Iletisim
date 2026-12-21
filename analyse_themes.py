@@ -1,0 +1,837 @@
+# -*- coding: utf-8 -*-
+"""
+analyse_histoire.py  --  version 10
+-----------------------------------
+Historique des corrections (vérifiées sur échantillons réels) :
+  v10 (échantillon 8, 7402 articles, vérification INTÉGRALE) :
+    - FP éliminés (68) : "tarihi itibarıyla" (20 art.), usage-dates
+      "2021 tarihi" (18), rhétorique "tarihi gün/dönüm noktası/başarı/
+      zafer/ilk" (5+), "kullanma tarihi" (médicaments périmés), homonymes
+      des hommes politiques : bare "Gürsel" (11/11 FP : Gürsel Baran,
+      Gürsel Bedir...), bare "Tuğrul" (8/8 FP : Tuğrul Biltekin,
+      Ömer Tuğrul İnançer...), "Turgut Özal Tıp Merkezi/Üniversitesi",
+      "Bülent Ecevit Bulvarı/Parkı/Üniversitesi" (→ exclusions).
+    - FN corrigés (14) : "Antik Kenti" (Myra, Prusias...), Sarıkamış
+      Şehitleri/Harekâtı (campagne de 1914-15, PAS la ville), İstiklal
+      Harbi, commémorations "işgalinden kurtuluş" (Havran, İzmit...),
+      "kurtuluş günü" (Bandırma). "tarihi geçmiş" nu reste VALIDÉ
+      ("12 bin yıllık tarihi geçmişiyle") : seul "tarihi geçmiş ilaç"
+      est exclu.
+  v9 (échantillon 7, 6233 articles) :
+    - FP éliminés : Vahdettin Özkan (prénom, vali de Konya) ; institution
+      "Çanakkale Savaşları Gelibolu Tarihi Alan" ; Selçuklu Belediyesi/
+      İlçe/Müze/Sergi (commune de Konya) ; bare "Tuğrul" dans "Ertuğrul"
+      (prénoms, Ertuğruloğlu...) ; Sultan Murat Yaylası ; dates usage
+      (kullanım/sınav/başvuru tarihi) sur les DEUX branches de tarih* ;
+      "öz/aile geçmişi" ; "28 Şubat Perşembe" (date du calendrier).
+    - FN corrigés : Büyük Taarruz ; Topkapı Sarayı ; Preveze Deniz Zaferi,
+      Barbaros Hayreddin ; Ertuğrul Gazi/Bey/Baba (père d'Osman Ier,
+      pré-ottoman légitime) ; höyük, Alacahöyük/Çatalhöyük/Göbeklitepe.
+    - v8 (échantillon 6) : générique EN resserré (history/historic/
+      civilisation retirés) ; "tarihinde görülmemiş" exclu.
+Taux mesurés sur l'échantillon 7 AVANT correction (v8) : FP stricts ~40 %,
+FP limites (patrimoine/commémorations) ~27 %, FN ~5 %.
+
+Décisions validées (par l'utilisatrice, après l'échantillon 7) :
+  1. Commémorations du 15 juillet ("darbe girişimi") : GARDÉES en post-ottoman.
+  2. Générique tr : NE PAS resserrer (le hors-périodes à ~33 % des articles
+     histoire est accepté tel quel).
+  3. Articles patrimoine/commémoration : GARDÉS comme "histoire".
+Part de `avec_lemmes.csv` (produit par le pipeline de lemmatisation, lent)
+et fait tout le reste, rapidement :
+  1. Chargement du corpus
+  2. Définition des regex (nettoyage des formules officielles, générique, périodes)
+  3. Classification en 2 étapes : Mentions_histoire d'abord, puis les périodes
+     testées UNIQUEMENT sur les articles déjà marqués "histoire"
+  4. Statistiques
+  5. Nuages de mots par catégorie x langue, sauvegardés dans nuages/
+
+Les regex tournent sur la colonne `contenu` ORIGINALE (pas la lemmatisée) :
+noms propres, dates, casse et exclusions par lookbehind ont besoin du texte
+de surface. Les nuages de mots, eux, utilisent la colonne `contenu_lemmatise`.
+"""
+
+import ast
+import math
+import os
+import re
+import pandas as pd
+from collections import Counter
+
+try:
+    from tqdm import tqdm       # barres de progression
+except ImportError:
+    tqdm = None                 # le script marche aussi sans tqdm
+
+# =====================================================================
+# 1. CHARGEMENT
+# =====================================================================
+
+FICHIER_ENTREE = "avec_lemmes.csv"
+FICHIER_SORTIE = "avec_thematiques.csv"
+DOSSIER_NUAGES = "nuages"
+MIN_MOTS = 20          # nb minimal de mots pour dessiner un nuage
+FONT_PATH = "C:/Windows/Fonts/arial.ttf"   # police avec glyphes turcs
+
+df = pd.read_csv(FICHIER_ENTREE)
+print(f"Corpus chargé : {len(df)} articles")
+
+# =====================================================================
+# 2. MOTIFS
+# =====================================================================
+
+# On retire d'abord la signature officielle "T.C. ... Başkanlığı", qui
+# ne dit rien du contenu de l'article.
+FORMULES_OFFICIELLES = re.compile(
+    r"T\.?\s*C\.?\s*(?:[A-ZÇĞİÖŞÜ][\wçğıöüÇĞİÖŞÜ]*\s*){0,3}Başkanlığı"
+    r"|T\.?\s*C\.?(?=\s)"
+    r"|T\.?\s*C\.?\s*(?:[A-ZÇĞİÖŞÜ][\wçğıöüÇĞİÖŞÜ]*\s*){0,3}Cumhurbaşkanlığı"
+)
+
+# Contexte obligatoire pour les noms de sultans (évite les prénoms modernes).
+SULTANS_CTX_TR = (
+    r"((?:(?:sultan|padi[şs]ah|han)\s+)"
+    r"(?:Murat(?!\s+Yayla\w*)|Selim|Mehmet|Mehmed|Mustafa|Ahmet|[İi]brahim|Osman|Mahmud|Mahmut)\b"
+    r"|\b(?:I{1,3}|IV|VI{1,3}|IX|X)\.\s*"
+    r"(?:Murat|Selim|Mehmet|Mehmed|Mustafa|Ahmet|[İi]brahim|Mahmud|Osman)\b)"
+)
+SULTANS_CTX_FR = (
+    r"((?:(?:sultan|padishah)\s+)"
+    r"(?:mourad|murad|s[ée]lim|mehemet|mehmed|mahmoud|mustafa|ahmet|osman)\b"
+    r"|\b(?:I{1,3}|IV|VI{1,3}|IX|X)\.\s*"
+    r"(?:mourad|murad|s[ée]lim|mehemet|mahmoud|mustafa|ahmet|osman)\b)"
+)
+SULTANS_CTX_EN = (
+    r"((?:(?:sultan|padishah)\s+)"
+    r"(?:murad|selim|mehmed|mustafa|ahmed|osman|mahmud)\b"
+    r"|\b(?:I{1,3}|IV|VI{1,3}|IX|X)\.\s*"
+    r"(?:murad|selim|mehmed|mustafa|ahmed|osman|mahmud)\b)"
+)
+
+# --- GÉNÉRIQUE : termes qui parlent d'histoire en général, toutes périodes.
+# Le regex générique doit être autonome (pas l'union des périodes).
+# Corrections v4 (issues de la vérification sur échantillon) :
+#   - "tarihinde" précédé d'une date ou d'un mois = usage-date -> exclu
+#   - "cumhuriyet tarihinin rekoru", "tarihinin en..." -> exclus
+#   - "tarihi bir gün/an/adım..." (rhétorique) -> exclu
+#   - "geçmiş" nu (kayıtlara geçmiş, eline geçmiş) -> exige un suffixe
+#   - "donanma" supprimé (la marine ACTUELLE ; le contexte ottoman est
+#     déjà couvert par "Osmanlı" et "Osmanlı donanması")
+#   - "imparatorluk" et "medeniyet" conservés (bruit accepté, vrai signal)
+# Corrections v8 (échantillon 6) :
+#   - "tarihinde görülmemiş" (boilerplate "services jamais vus dans
+#     l'histoire de la Turquie") -> exclu
+#   - EN : "history/historic/historical" et "civilisation(s)" RETIRÉS du
+#     générique en (76 % des articles en marqués histoire n'avaient QUE
+#     ces mots rhétoriques : tribunes d'Erdoğan, bilans, tourisme...).
+#     Les vrais signaux (ottoman, empire, dynast*, sultanate, byzantin*,
+#     conquest, siege of, middle ages, antiquity + toutes les périodes)
+#     suffisent à garder les articles réellement historiques.
+# Corrections v10 (échantillon 8, vérification INTÉGRALE des 7 402 lignes) :
+#   - "tarihi itibarıyla" (20 art.) et "2021 tarihi" usage-date (18 art.)
+#     -> la branche bare tarihi/tarihî reçoit les MÊMES gardes que la
+#     branche tarihinde (mois + garde numérique) + lookahead "itibar"
+#   - "kullanma tarihi" (médicaments périmés) -> lookbehind ajouté ;
+#     "tarihi geçmiş ilaç(lar)" -> lookahead spécifique ("tarihi geçmiş"
+#     reste VALIDE ailleurs : "12 bin yıllık tarihi geçmişiyle")
+#   - rhétorique de tribune "tarihi gün/dönüm noktası/başarı/zafer/ilk"
+#     -> exclus (extension des "tarihi bir gün/an" déjà exclus en v4)
+#   - ATTENTION : "tarihi geçmiş" nu reste accepté (majorité légitime).
+_EXCL_TARIH = (
+    r"(?!\s*(?:rekor|en\b|(?:\(\s*ve\s+do[ğg]al\s*\)\s+|ve\s+do[ğg]al\s+)?g[üu]zellik"
+    r"|bir\s+(?:g[üu]n|an|ad[ıi]m|karar|zafer|d[öo]n[üu]m|ba[şs]ar\w*|ilk\w*)|g[öo]r[üu]lmemi[şs]"
+    r"|itibar\w*|ilk\w*|g[üu]n(?:ler)?\b|d[öo]n[üu]m\s+nokta\w*|ba[şs]ar\w*|zaf[ae]r"
+    r"|ge[çc]mi[şs]\s+ila[çc]\w*))"
+)
+GENERIC = {
+    'tr': (
+        r"(?<![\d.]\s)"
+        r"(?<!Ocak\s)(?<!Şubat\s)(?<!Mart\s)(?<!Nisan\s)(?<!Mayıs\s)"
+        r"(?<!Haziran\s)(?<!Temmuz\s)(?<!Ağustos\s)(?<!Eylül\s)(?<!Ekim\s)"
+        r"(?<!Kasım\s)(?<!Aralık\s)"
+        r"(?<!kullan[ıi]m\s)(?<!kullanma\s)(?<!s[ıi]nav\s)(?<!ba[şs]vuru\s)"
+        r"tarih[İi](?:nde|nin|ndeki|de)?\b"
+        + _EXCL_TARIH
+        + r"|(?<![\d.]\s)"
+        r"(?<!Ocak\s)(?<!Şubat\s)(?<!Mart\s)(?<!Nisan\s)(?<!Mayıs\s)"
+        r"(?<!Haziran\s)(?<!Temmuz\s)(?<!Ağustos\s)(?<!Eylül\s)(?<!Ekim\s)"
+        r"(?<!Kasım\s)(?<!Aralık\s)"
+        r"(?<!kullan[ıi]m\s)(?<!kullanma\s)(?<!s[ıi]nav\s)(?<!ba[şs]vuru\s)tarih[îi]\b"
+        + _EXCL_TARIH
+        + r"|tarih[çc]e\w*"
+        r"|(?<!öz\s)(?<!aile\s)ge[çc]mi[şs](?:te|ten|in\w*|imiz\w*|indeki|leri?)\b"
+        r"|imparatorluk\w*|hanedan\w*|medeniyet\w*"
+        r"|[Ss]ultanlı[ğg]|[Kk]uşatma\w*|[İi]mparator|[Vv]eşir"
+    ),
+    'fr': (
+        r"historiq?\w*|histoire|pass[ée]\b|imperi\w*|dynastie\w*"
+        r"|civilisation\w*|sultanat\w*|si[èe]ge de|conqu[êe]te\w*"
+        r"|moyen [âa]ge|antiquité"
+    ),
+    'en': (
+        r"empire\w*|dynast\w*|sultanate\w*"
+        r"|siege of|conquest\w*|middle ages|antiquity"
+    ),
+}
+
+# --- PRÉ-OTTOMAN (Seldjoukides, Byzance, beylicats...)
+
+
+# Exclusions du terrassement/génie civil pour "kazı" (archéologie vs travaux)
+
+
+# Mots exclus AVANT kazı dans la phrase (terrassement, infrastructure...)
+_KAZI_AVANT = (r"t[üu]nel|baraj|asfalt|dolgu|TBM|metro|peynir|sulama|in[şs]aat|[şs]antiye"
+               r"|makine\w*|makinal\w*|h[ıi]z[ıi]\w*|metre\b|metrek[üu]p"
+               r"|enkaz\w*|Altyap[ıi]\w*|üst\s+yap[ıi]\w*|karayol\w*|D-100")
+# Mots exclus APRÈS kazı dans la phrase
+_KAZI_APRES = _KAZI_AVANT
+# "kazı" ancré en début de PHRASE + lookaheads immédiats après kazı
+# (indispensables pour les formes commençant par kazı : ORAN, meşhur, yapılan)
+_KAZI = (r"(?:^|(?<=[.\n])\s*)"
+         r"(?:(?!(?:" + _KAZI_AVANT + r"))[^\n.])*"
+         r"\bKaz[ıi](?:lar\w*|s[ıi]n\w*)?\b"
+         r"(?!\s+me[şs]hur)(?!\s+makine)(?!\s+ORAN)(?!\s+yap[ıi]lan)"
+         r"(?![^\n.]*(?:" + _KAZI_APRES + r"))")
+
+
+REGEX_PRE = {
+'tr': (
+    r"(Sel[çc]uklu(?!\s*(?:Belediye\w*|Kaymakam\w*|[İi]l[çc]e\w*|M[üu]ze\w*|Sergi\w*"
+    r"|Kongre\s+Merkez\w*|M[üu]ft[üu]l\w*|Atletizm\s+Pist\w*|Pist\w*|ba[şs]ta\s+olmak\s+üzere"
+    r"|Gençlik\s+Merkez\w*|Halk\s+Eğitim|M[üu]d[üu]rl[üu]k|Garı|Gari\b|sakin\w*"
+    r"|Çiçek\s+Bahçesi|Umut\s+Evi|Şube\w*|Kızılay|Sosyal\s+Tesis\w*|ve\s+Karatay\s+Belediye\w*"
+    r"|gönüllü\w*|Başkan\w*|Birim\w*))"
+    r"(?!\s*[/]?\s*(?:\w+\s+){0,5}(?:İlkokul|Ortaokul|Lise\w*|Okul\w*|Mesleki))"
+    r"(?![^\n.]{0,40}(?:Eğitim\s+Vak\w*|Eğitim\s+Merkez\w*|Gençlik\s+Koordinatörü|Değerler\s+Eğitimi?))"
+    r"|Roma [İi]mparatorlu[ğg]u|Antik Roma|Bizans"
+    r"|\bHun(?:lar)?\b(?!\s+(?:Sen|Manet)\b)"
+    r"|Orhun\s+(?:Yaz[ıi]tlar|Abideler|An[ıi]tlar|Kitabeler)|Orhun['’](?:da|de|dan|den)"
+    r"|G[öo]kt[üu]rk(?:ler|li|Kitabeler\w*|Devlet\w*|dönem\w*|Kağan\w*|Yaz[ıi]t\w*|Abide\w*)"
+    r"|O[ğg]uz\s+Ka[ğg]an(?!\s+(?:Usta|Köksal)\b)(?!\s+(?:\w+\s+){1,4}(?:Okul\w*|İlkokul\w*|Ortaokul\w*))"
+    r"|O[ğg]uzlar(?!\s+Mahalle)|O[ğg]uzname"
+    r"|\bBeylik(?!düzü|ova)(?!\s+tabanca)\w*"
+    r"|Mo[ğg]ol(?!istan)(?![^\n.]{0,40}(?:Mantı|yarış))\w*"
+    r"|Karahanl[ıi]|Gazneli"
+    r"|Eyy[üu]bi(?!ye\b)\w*(?!\s+(?:Sosyal\s+Tesis|Anadolu\s+İmam|İlkokul|Ortaokul|Okul\w*|Havaliman\w*))"
+    r"(?![^\n.]{0,40}(?:çizgi\s+film|Tarzan))"
+    r"|Selahaddin\s+Eyy[üu]bi(?!\s+(?:Sosyal\s+Tesis|Anadolu\s+İmam|İlkokul|Ortaokul|Okul\w*|Havaliman\w*))"
+    r"(?![^\n.]{0,40}(?:çizgi\s+film|Tarzan))"
+    r"|Karamano[ğg]lu(?!\s+Mehmetbey\s+[Üü]niversite)"
+    r"|Germiyan(?!\s+(?:Sokağı|Sokak|Cadde|Bulvar|Mahalle)\w*)"
+    r"|Dan[ıi]şmendl[ıi]"
+    r"|Meng[üu][çc]eko[ğg]ullar[ıi]\w*"
+    r"|Pe[çc]enek|K[ıi]p[çc]ak|[İi]lhanl[ıi]"
+    r"|\bArkeolog\w*|H[öo]y[üu][ğg]\w*|Sarn[ıi][çc]\w*"
+    r"|(?<!gastronomik bir )(?<!zengin )Mozaik\w*(?!\s+sanatç)"
+    r"|Alacah[öo]y[üu]k|[Çç]atalh[öo]y[üu]k|G[öo]beklitepe"
+    r"|Antik\s+[Kk]ent\w*"
+    r"|" + _KAZI +
+    r"|Emir Timur|Timur Han|Timur'un|Tamerlan|Timur\s+Lenk"
+    r"|(?<!Hüseyin Avni )(?<!Nadir )(?<!Ali )(?<!Fatma )(?<!Hüseyin )Alparslan"
+    r"(?!\s+(?:Bayraktar|Tür[kk]eş|Üniversite\w*|Feribot\w*|KILINÇ|Kurt|Çelebi|Kurtoğlu|Kavaklıoğlu|Şahin)\b)"
+    r"(?![^\n.]{0,60}(?:kız\s+yurdu|Tekstilkent|Havaliman\w*|Feribot\w*))"
+    r"|Alp Arslan"
+    r"|Tu[ğg]rul\s+Bey\w*|Sultan\s+Tu[ğg]rul"
+    r"|Ertu[ğg]rul\s+(?:Gazi|Bey|Baba)\w*(?!\s+(?:Merkez\w*|Spor|Kulüp|Dernek\w*|Kadın\s+Destek))"
+    r"(?![^\n.]{0,60}(?:Kadın\s+Destek|Aile\s+Eğitim\s+Merkez))"
+    r"|Melikşah(?!\s+(?:Mahalle\w*|Arslan\b))"
+    r"|Nizam[üu]lm[üu]lk|Malazgirt\b(?!\s+(?:Bulvar|Cadde|Sokak|Belediye\w*|İlçe\w*|ilçe\w*)\w*)"
+    r"(?!\s*,)(?![^\n.]{0,40}(?:Aile\s+Destek\s+Merkez|ADEM|Küçük\s+Sanayi))"
+    r"|Ankara Sava[şs][ıi]|(?<!\d)1071(?!\d)"
+    r"|Cengiz\s+Han|Chinggis\s+Han|Gengis\s+Khan"
+    r"|Ayd[ıi]no[ğg]lu|Umur\s+Bey"
+    r"|K[öo]se\s+Da[ğg]|Yass[ıi]çemen|Miryokefalon|Manzikert|Seljuq"
+    r"|Saltuklu|Saltuk[ıi]lar|Ahlat[şs]ahlar|Efes\s+Antik|Ephèse|Ephesos|Efes\s+harabe"   # FN Saltuklu, Ahlatşahlar, Ephèse
+    r")"
+),
+    'fr': (
+        r"(empire romain|rome antique|seldjoukide\w*|byzanc\w*|huns?\b"
+        r"|g[öo]kt[üu]rk|oghouz|beylicat|beylik|karakhanide|ghaznavide"
+        r"|ayyoubide|sultanat de roum|danichmend|ou[ïi]ghour|khazar"
+        r"|p[éè]tch[én]n[èe]gue|kip[çc]ak|coumans|ilkhanat\w*"
+        r"|tamerlan|timur lenk|alp arslan|toghril|melikşah"
+        r"|nizam al-mulk|manzikert|malazgirt|bataille d'ankara|(?<!\d)1071(?!\d))"
+    ),
+    'en': (
+        r"(roman empire|ancient rome|seljuk\w*|byzantin\w*|byzantium|huns?\b"
+        r"|g[öo]kt[üu]rk|gokturk|oghuz|beylik\w*|mongol\w*|karakhanid\w*"
+        r"|ghaznavid\w*|ayyubid\w*|sultanate of rum|uyghur|khazar"
+        r"|pecheneg\w*|kipchak|cuman\w*|ilkhanate"
+        r"|tamerlane|timur lenk|emir timur|alp arslan|tughril"
+        r"|malik[- ]shah|nizam al-mulk|manzikert|malazgirt"
+        r"|battle of ankara|(?<!\d)1071(?!\d))"
+    ),
+}
+
+
+
+# --- OTTOMAN
+REGEX_OTTO = {
+    'tr': (
+        r"(Osmanl[ıi]|Osman Gazi|Orhan Gazi"
+        r"|Fatih Sultan Mehmet(?!\s*K[öo]pr[üu])"           # PAS le pont
+        r"|Yavuz (?:Sultan )?Selim(?!\s*K[öo]pr[üu])"       # PAS le pont
+        r"|Kanuni Sultan S[üu]leyman|Kanunî"
+        r"|Yıldırım Bayez[ıi]t|[Çç]elebi Mehmed"
+        r"|Beyaz[ıi]t Camii|II\.?\s*Beyaz[ıi]t"
+        r"|Abd[üu]lhamid(?! Dibeybe)(?! Han Sondaj)"         # PAS le PM libyen / le navire
+        r"|Abdulhamid(?! Dibeybe)(?! Han Sondaj)"
+        r"|Abd[üu]lmecid(?! Tebbun)|Abdulmecid(?! Tebbun)"   # PAS le président algérien
+        r"|Abd[üu]laziz"
+        r"|Vahdettin(?!\s+(?-i:[A-ZÇĞİÖŞÜ])\w*)"           # PAS "Vahdettin Özkan" (prénom)
+        r"|Vahdeddin(?!\s+(?-i:[A-ZÇĞİÖŞÜ])\w*)"
+        r"|Mehmed Reşad"
+        r"|[Çç]anakkale Sava[şs]lar(?![ıi]?\s+Gelibolu)[ıi]?"   # 1915 ; PAS l'institution "Alan Başkanlığı"
+        r"|Preveze\s+Deniz\s+Zaferi\w*"                       # bataille de Prévéza, 1538
+        r"|Barbaros\s+Hayreddin"                                # Kaptan-ı Derya Barberousse
+        r"|İstanbul'un (?:fethi|kuşatma\w*)|(?<!\d)1453(?!\d)"
+        r"|Topkap[ıi]\s+Saray[ıi]?\w*"                          # palais ottoman
+        r"|Sar[ıi]kam[ıi][şs]\s+(?:[Şş]ehit\w*|Harek\w*)"       # v10 : campagne de Sarıkamış (1914-15) et ses commémorations ; PAS la ville/route
+        r"|dev[şs]irme|mimar sinan|K[öo]pr[üu]l[üu]"
+        r"|" + SULTANS_CTX_TR + ")"
+    ),
+    'fr': (
+        r"(ottoman\w*|osmanli\w*|janissaire\w*"
+        r"|soliman (?:le )?magnifique|mahomet ii|mehmed ii|bayezid|bajazet"
+        r"|bayazet|yavuz|abd[üu]lhamid|abdul hamid|abd[üu]laziz"
+        r"|abd[üu]lmecid|mahmoud ii|vahdettin"
+        r"|" + SULTANS_CTX_FR + ")"
+        r"|k[öo]pr[üu]l[üu]|devşirme|mimar sinan"
+        r"|conquête (?:de )?constantinople|(?<!\d)1453(?!\d)"
+    ),
+    'en': (
+        r"(ottoman\w*|janissar\w*|suleiman the magnificent|suleyman the lawgiver"
+        r"|sultan suleiman|mehmed the conqueror|mehmed ii|bayezid|beyazit"
+        r"|bajazet|selim the grim|yavuz|abdulhamid|abdul hamid|abd[üu]lmecid"
+        r"|abdulmecid|abdulaziz|vahdettin"
+        r"|" + SULTANS_CTX_EN + ")"
+        r"|conquest of (?:constantinople|istanbul)|fall of constantinople"
+        r"|devshirme|mimar sinan|koprulu|(?<!\d)1453(?!\d)"
+    ),
+}
+
+# --- POST-OTTOMAN (République, Atatürk, coups d'État...)
+# NB : pas de politiciens ACTUELS (Erdoğan, Davutoğlu, Gül, Sezer...)
+# ; pas de "Cumhuriyet" nu (signature officielle) ; pas de coups nus.
+
+
+REGEX_POST = {
+    'tr': (
+        # PAS les toponymes institutionnels (aéroport, université, centre
+        # culturel...) : seuls les usages historiques comptent.
+        r"(Atat[üu]rk(?!['’]?(?:n[ıi]n|un)?\s*(?:Havaliman\w*|[Üü]niversite\w*|K[üu]lt[üu]r\s+Merkez\w*|Orman\s+[Çç]iftli\w*|Spor\s+Salon\w*|[Ll]isesi\w*|Stadyum\w*|[Bb]araj\w*|Hastane\w*|Cadde\w*|Bulvar\w*|[İi]lkokulu|[Oo]rtaokulu))"
+        r"|Mustafa Kemal(?! ?[Üü]niversite)"
+        r"|Kurtulu[şs] Sava[şs][ıi]"
+        r"|Cumhuriyet'in ilan|Cumhuriyet Bayram"
+        r"|Cumhuriyet tarihi(?:nin|nde|deki)?\b(?!\s*(?:rekor|en\b))"
+        r"|(?<!\d)1923(?!\d)"
+        # PAS les rues, écoles, universités, parcs homonymes ; PAS les
+        # homonymes modernes (journalistes, responsables associatifs...).
+        r"|[İi]n[öo]n[üu](?!['’]?(?:n[ıi]n|un)?\s*(?:[İi]lkokul\w*|Ortaokul\w*|[Ll]isesi\w*|Mesleki|Anadolu|[Üü]niversite\w*|Cadde\w*|[Bb]ulvar\w*|Park\w*|Mahalle\w*|Stadyum\w*|Hastane\w*|Havaliman\w*|Gen[çc]lik\s+Merkez\w*|T[ıi]p\s+Merkez\w*|Spor))"
+        r"|Celal Bayar|Cemal\s+G[üu]rsel|Cevdet Sunay|Korut[üu]rk"   # v10 : bare Gürsel retiré (11/11 homonymes : Gürsel Ekmekci, Gürsel Baran...)
+        r"|Kenan Evren|Evren D[öo]nemi"
+        r"|Turgut\s+[Öö]zal(?!['’]?(?:n[ıi]n|un)?\s*(?:[Üü]niversite\w*|T[ıi]p\s+Merkez\w*|Hastane\w*))"   # v10 : PAS "Turgut Özal Tıp Merkezi/Üniversitesi"
+        r"|Rahmetli\s+[Öö]zal\b"
+        r"|S[üu]leyman\s+Demirel(?!['’]?(?:n[ıi]n|un)?\s*(?:[Üü]niversite\w*|[İi]lkokul\w*|Ortaokul\w*|[Ll]isesi\w*|Mesleki|Anadolu|Havaliman\w*|[Bb]ulvar\w*|Hastane\w*|K[üu]lt[üu]r\s+Merkez\w*|Spor))"
+        r"|Adnan\s+Menderes(?!['’]?(?:n[ıi]n|un)?\s*(?:[Üü]niversite\w*|Havaliman\w*|Mahalle\w*|[İi]lkokul\w*|Ortaokul\w*|[Ll]isesi\w*|Mesleki|Anadolu|[Bb]ulvar\w*|Hastane\w*|K[üu]raathane\w*|Spor))"
+        r"|(?:Demirel|Menderes)\s+(?:D[öo]nemi|H[üu]k[üu]meti)"
+        r"|Rahmetli\s+(?:Demirel|Menderes|Erbakan|[Öö]zal|Ecevit)"   # usage historique explicite ("feu X")
+        r"|Ecevit(?!['’]?(?:n[ıi]n|un)?\s*(?:[Bb]ulvar\w*|Park\w*|[Üü]niversite\w*|[İi]lkokul\w*|[Oo]rtaokul\w*|[Ll]isesi\w*|Mesleki|Stadyum\w*|Spor))"   # v10 : PAS Bülent Ecevit Bulvarı/Parkı/Üniversitesi
+        r"|Erbakan(?!['’]?(?:n[ıi]n|un)?\s*(?:[Üü]niversite\w*|[İi]lkokul\w*|Ortaokul\w*|[Ll]isesi\w*|Mesleki|Anadolu|Hastane\w*|[Bb]ulvar\w*|Cadde\w*|Spor))"
+        r"|Tansu [Çç]iller"
+        r"|[İi]stiklal\s+Harbi\w*"                              # v10 : guerre d'indépendance (PAS la simple lecture de l'İstiklal Marşı en cérémonie)
+        r"|[İi][şs]gal\w*\s+kurtulu[şs]\w*|kurtulu[şs]\s+g[üu]n[ü]\b"   # v10 : commémorations "düşman işgalinden kurtuluş" (Havran, İzmit, Maraş...)
+        r"|askeri darbe|darbe (?:giri[şs]imi|d[öo]nemi)"
+        r"|B[üu]y[üu]k Taarruz"
+        r"|(?:12 Eyl[üu]l|12 Mart|28 [Şş]ubat)(?!\s+(?:Pazartesi|Sal[ıi]|[Çç]ar[şs]amba|Per[şs]embe|Cumartesi|Pazar))"   # PAS la simple date du calendrier
+        r"|[Çç]ok parti(?:li)? d[öo]nem|tek parti(?:li)? d[öo]nem)"
+    ),
+    'fr': (
+        r"(mustafa kemal|atat[üu]rk|k[ée]malisme?|k[ée]malis\w*"
+        r"|guerre d'ind[ée]pendance|in[öo]n[üu]|bayar|g[üu]rsel"
+        r"|kenan evren|[öo]zal|demirel|menderes|ecevit|erbakan|[çc]iller"
+        r"|coups? (?:d.[ée]tat )?(?:de )?(?:1960|1971|1980|1997)"
+        r"|putsch (?:de )?(?:1960|1971|1980|1997)"
+        r"|proclamation de la r[ée]publique|abolition du califat"
+        r"|trait[ée] (?:de )?lausanne|trait[ée] (?:de )?s[èe]vres|moudros"
+        r"|(?<!\d)1923(?!\d))"
+    ),
+    'en': (
+        r"(mustafa kemal|atat[üu]rk|kemalism|kemalist|war of independence"
+        r"|inonu|bayar|gursel|kenan evren|turgut ozal|demirel|menderes"
+        r"|ecevit|erbakan|ciller"
+        r"|military coup|coup of (?:1960|1971|1980|1997)"
+        r"|proclamation of the republic|abolition of the caliphate"
+        r"|treaty of lausanne|treaty of s[èe]vres|mudros"
+        r"|single[- ]party era|(?<!\d)1923(?!\d))"
+    ),
+}
+
+# --- Regex "histoire" = générique OU l'une des périodes (construit, pas dupliqué)
+REGEX_HISTOIRE = {
+    lang: r"(?:" + GENERIC[lang] + r"|" + REGEX_PRE[lang] + r"|"
+          + REGEX_OTTO[lang] + r"|" + REGEX_POST[lang] + r")"
+    for lang in GENERIC
+}
+
+REGEXES = {
+    'GEN':  {lang: re.compile(p, re.IGNORECASE) for lang, p in GENERIC.items()},
+    'PRE':  {lang: re.compile(p, re.IGNORECASE | re.MULTILINE) for lang, p in REGEX_PRE.items()},
+    'OTTO': {lang: re.compile(p, re.IGNORECASE) for lang, p in REGEX_OTTO.items()},
+    'POST': {lang: re.compile(p, re.IGNORECASE) for lang, p in REGEX_POST.items()},
+    'HIST': {lang: re.compile(p, re.IGNORECASE | re.MULTILINE) for lang, p in REGEX_HISTOIRE.items()},
+}
+
+# =====================================================================
+# 3. CLASSIFICATION EN 2 ÉTAPES
+# =====================================================================
+
+def texte_net(texte):
+    return FORMULES_OFFICIELLES.sub('', str(texte))
+
+def detecter(texte, lang):
+    """Renvoie (histoire, pre, otto, post) pour un texte et sa langue."""
+    if lang not in REGEXES['HIST']:
+        lang = 'tr'   # langue non couverte : on tente le turc
+    txt = texte_net(texte)
+    hist = bool(REGEXES['HIST'][lang].search(txt))
+    if not hist:
+        return False, False, False, False
+    pre = bool(REGEXES['PRE'][lang].search(txt))
+    otto = bool(REGEXES['OTTO'][lang].search(txt))
+    post = bool(REGEXES['POST'][lang].search(txt))
+    return True, pre, otto, post
+
+if tqdm is not None:
+    tqdm.pandas(desc="Classification des articles", unit="article")
+    resultats = df.progress_apply(
+        lambda r: detecter(r['contenu'], r.get('langue', 'tr')), axis=1
+    )
+else:
+    print("(tqdm absent : classification sans barre de progression)")
+    resultats = df.apply(
+        lambda r: detecter(r['contenu'], r.get('langue', 'tr')), axis=1
+    )
+df['Mentions_histoire'] = [r[0] for r in resultats]
+df['mentions_pre_ottoman'] = [r[1] for r in resultats]
+df['mentions_ottoman'] = [r[2] for r in resultats]
+df['mentions_post_ottoman'] = [r[3] for r in resultats]
+
+# =====================================================================
+# 4. STATISTIQUES
+# =====================================================================
+
+print("\n" + "=" * 60)
+print("STATISTIQUES")
+print("=" * 60)
+n = len(df)
+nh = df['Mentions_histoire'].sum()
+print(f"Articles parlant d'histoire : {nh} ({nh / n * 100:.1f} % du corpus)")
+for col, label in [('mentions_pre_ottoman', 'pré-ottoman'),
+                   ('mentions_ottoman', 'ottoman'),
+                   ('mentions_post_ottoman', 'post-ottoman')]:
+    c = df[col].sum()
+    print(f"  {label:14s}: {c:5d}  ({c / n * 100:.1f} % du corpus, "
+          f"{c / max(nh, 1) * 100:.1f} % des articles histoire)")
+hors = nh - (df['mentions_pre_ottoman'] | df['mentions_ottoman']
+             | df['mentions_post_ottoman']).sum()
+print(f"  {'hors périodes':14s}: {hors:5d}  ({hors / max(nh, 1) * 100:.1f} % "
+      f"des articles histoire : générique seul)")
+
+par_langue = df.groupby('langue')['Mentions_histoire'].mean() * 100
+print("\nPart d'articles histoire par langue :")
+for lang, pct in par_langue.items():
+    print(f"  {lang}: {pct:.1f} %")
+
+# =====================================================================
+# 5. NUAGES DE MOTS
+# =====================================================================
+
+STOP_TOKENS = {"bir", "ve", "ile", "için", "daha", "çok", "kadar", "the",
+               "and", "of", "in", "to", "a", "de", "la", "le", "les", "des",
+               # verbes auxiliaires / fonctionnels turcs (aucune valeur thématique)
+               "olmak", "yapmak", "etmek", "almak", "vermek", "gelmek",
+               "gitmek", "demek", "bulunmak", "edebilmek", "yapılmak",
+               "olunmak", "edilmek", "alınmak", "verilmek", "gelmiş",
+               # pied de page légal du site, répété dans chaque article
+               "hak", "hakları", "yasak", "kullanmak", "kullanım", "dağıtmak",
+               "fotoğraf", "video", "yazı", "site", "haber", "uymak",
+               "yayımlamak", "bireysel", "kesinlik", "uyarmak", "işlem",
+               "kopyalamak", "saklı", "yasal", "kısıtmak", "doküman",
+               "sair", "çoğaltmak", "aynun", "uanatmak", "iser", "ikir",
+               # déchets du lemmatiseur + tokens génériques
+               "<", "<unknown>", "do", "yıl", "yer", "sayı", "yeni",
+               "sosyal", "medya", "iletişim", "takip", "hesap",
+               "başkanlık", "başkan", "belediye"}
+
+def charger_mots(cellule):
+    """Re-transforme la chaîne stockée en CSV en vraie liste de lemmes."""
+    try:
+        liste = ast.literal_eval(str(cellule))
+        return [str(m).strip().lower() for m in liste if str(m).strip()]
+    except (ValueError, SyntaxError):
+        return []
+
+def texte_sous(sous_df):
+    """Concatène les lemmes de TOUTES les lignes d'un sous-ensemble.
+    Chaque cellule est évaluée SÉPARÉMENT (ast.literal_eval ne sait lire
+    qu'une seule liste à la fois, d'où le bug de la version précédente)."""
+    mots = []
+    for cellule in sous_df['contenu_lemmatise']:
+        mots.extend(charger_mots(cellule))
+    mots = [m for m in mots if len(m) > 2 and m not in STOP_TOKENS]
+    return " ".join(mots)
+
+CATEGORIES = [
+    ('histoire', 'Mentions_histoire'),
+    ('pre_ottoman', 'mentions_pre_ottoman'),
+    ('ottoman', 'mentions_ottoman'),
+    ('post_ottoman', 'mentions_post_ottoman'),
+]
+
+def dessiner_nuages():
+    try:
+        from wordcloud import WordCloud
+        import matplotlib
+        matplotlib.use('Agg')
+        import matplotlib.pyplot as plt
+    except ImportError as e:
+        print(f"\nNuages de mots ignorés (bibliothèque manquante : {e})")
+        return
+
+    font = FONT_PATH if os.path.exists(FONT_PATH) else None
+    if font is None:
+        print("\nATTENTION : police non trouvée, les caractères turcs "
+              "(ş, ğ, ı...) risquent de ne pas s'afficher.")
+
+    os.makedirs(DOSSIER_NUAGES, exist_ok=True)
+
+    couples = [(cat, col, lang)
+               for cat, col in CATEGORIES
+               for lang in sorted(df['langue'].dropna().unique())]
+    iterateur = (tqdm(couples, desc="Nuages de mots", unit="nuage")
+                 if tqdm is not None else couples)
+
+    for cat, col, lang in iterateur:
+        sous = df[(df[col]) & (df['langue'] == lang)]
+        texte = texte_sous(sous)
+        n_mots = len(texte.split())
+        if n_mots < MIN_MOTS:
+            print(f"  nuage_{cat}_{lang} : seulement {n_mots} mots, ignoré")
+            continue
+        wc = WordCloud(width=1200, height=700,
+                       background_color='white',
+                       font_path=font,
+                       collocations=False,      # pas de bigrammes
+                       random_state=42).generate(texte)
+        plt.figure(figsize=(12, 7))
+        plt.imshow(wc, interpolation='bilinear')
+        plt.axis('off')
+        plt.title(f"{cat} — {lang} ({len(sous)} articles)")
+        chemin = os.path.join(DOSSIER_NUAGES, f"nuage_{cat}_{lang}.png")
+        plt.savefig(chemin, dpi=150, bbox_inches='tight')
+        plt.close()
+        print(f"  {chemin} ({n_mots} mots)")
+
+print("\n" + "=" * 60)
+print("NUAGES DE MOTS")
+print("=" * 60)
+dessiner_nuages()
+
+# =====================================================================
+# 6. TRINÔMES DE LEMMES CARACTÉRISTIQUES (un fichier .txt par catégorie)
+# =====================================================================
+# Pour chaque catégorie, on cherche les trinômes (suite de 3 lemmes)
+# les plus CARACTÉRISTIQUES : présents dans la catégorie, rares dans le
+# reste du corpus. Score type TF-IDF :
+#     score = f_cat * log( f_cat / f_autres )
+# où f_cat = fréquence du trinôme DANS la catégorie et f_autres = sa
+# fréquence DANS le reste du corpus (avec lissage pour éviter la
+# division par zéro). Un trinôme commun partout a un score ~ 0 ; un
+# trinôme typique de la catégorie a un score élevé.
+
+DOSSIER_TRINOMES = "trinomes"
+TOP_N = 50        # nb de trinômes gardés par catégorie
+MIN_OCC = 5       # nb minimal d'occurrences dans la catégorie (anti-bruit)
+
+def trigrames_de(sous_df):
+    """Compte les trinômes de lemmes (nettoyés) d'un sous-ensemble.
+    Même nettoyage que pour les nuages : chaque cellule est évaluée
+    SÉPARÉMENT avec ast.literal_eval, tokens < 3 lettres et STOP_TOKENS
+    retirés (sinon on récupère 'de bir yapmak' partout)."""
+    compteur = Counter()
+    for cellule in sous_df['contenu_lemmatise']:
+        mots = [m for m in charger_mots(cellule)
+                if len(m) > 2 and m not in STOP_TOKENS]
+        for tri in zip(mots, mots[1:], mots[2:]):
+            compteur[tri] += 1
+    return compteur
+
+def trinomes_caracteristiques(col):
+    """Renvoie les TOP_N trinômes les plus discriminants de la colonne col
+    sous forme de liste (trinôme, nb_dans, nb_hors, score)."""
+    dans = trigrames_de(df[df[col]])
+    hors = trigrames_de(df[~df[col]])
+    n_in = sum(dans.values())
+    n_out = sum(hors.values())
+    scores = []
+    for tri, c_in in dans.items():
+        if c_in < MIN_OCC:
+            continue
+        f_in = c_in / n_in
+        f_out = (hors.get(tri, 0) + 0.5) / (n_out + 1)   # lissage
+        scores.append((tri, c_in, hors.get(tri, 0), f_in * math.log(f_in / f_out)))
+    scores.sort(key=lambda x: (-x[3], -x[1]))
+    return scores[:TOP_N]
+
+print("\n" + "=" * 60)
+print(f"TRINÔMES CARACTÉRISTIQUES (top {TOP_N}, min {MIN_OCC} occurrences)")
+print("=" * 60)
+os.makedirs(DOSSIER_TRINOMES, exist_ok=True)
+
+for cat, col in tqdm(CATEGORIES, desc="Trinômes", unit="catégorie") \
+        if tqdm is not None else CATEGORIES:
+    top = trinomes_caracteristiques(col)
+    chemin = os.path.join(DOSSIER_TRINOMES, f"trinomes_{cat}.txt")
+    with open(chemin, "w", encoding="utf-8") as f:
+        f.write(f"Top {TOP_N} trinômes de lemmes les plus caractéristiques — {cat}\n")
+        f.write(f"(score = f_cat * ln(f_cat / f_autres) ; {TOP_N} meilleurs, "
+                f"min {MIN_OCC} occurrences dans la catégorie)\n\n")
+        f.write(f"{'rang':>4}  {'score':>8}  {'cat.':>5}  {'autres':>6}  trinôme\n")
+        f.write("-" * 70 + "\n")
+        for rang, (tri, c_in, c_out, score) in enumerate(top, 1):
+            f.write(f"{rang:>4}  {score:>8.4f}  {c_in:>5}  {c_out:>6}  "
+                    f"{' '.join(tri)}\n")
+    print(f"  {chemin} ({len(top)} trinômes)")
+
+
+# =====================================================================
+# 7. SAUVEGARDE
+# =====================================================================
+
+df.to_csv(FICHIER_SORTIE, index=False, encoding='utf-8-sig')
+print(f"\nRésultats sauvegardés dans {FICHIER_SORTIE}")
+
+# =====================================================================
+# 8. ÉVOLUTION TEMPORELLE DES THÉMATIQUES (dataframes + barplots)
+# =====================================================================
+# Part de `df` (les articles vient d'être classés ci-dessus) et produit,
+# dans le dossier `evolution/` :
+#   - comptages_themes_annee.csv / comptages_themes_mois.csv :
+#       nombre d'articles par thème et par période, avec le total des
+#       articles de la période (toutes rubriques confondues)
+#   - parts_themes_mois.csv : part de chaque thème dans l'activité
+#       générale du site, en % (articles du thème du mois / total du mois)
+#   - effectifs_themes_mois.png / parts_themes_mois.png : barplots
+#     MENSUELS, un subplot par thème
+#
+# La colonne `date` est normalisée avec la MEME logique que le scraper
+# (formats ISO, JJ.MM.AAAA, mois turcs et anglais). Les articles sans date
+# valide sont exclus de ces agrégations (leur nombre est affiché).
+# Les agrégations sont réindexées sur TOUTE la plage de périodes : un mois
+# sans aucun article daté apparaît avec des zéros (trous visibles).
+
+DOSSIER_EVOLUTION = "evolution"
+
+# (colonne booléenne, label affiché, couleur) — les colonnes sont celles
+# créées par la classification de la section 3 ; CATEGORIES (section 5)
+# donne les mêmes couples (label, colonne).
+COULEURS_THEMES = {'histoire': 'steelblue', 'pre_ottoman': 'saddlebrown',
+                   'ottoman': 'darkred', 'post_ottoman': 'darkgreen'}
+THEMES_EVO = [(col, cat, COULEURS_THEMES[cat]) for cat, col in CATEGORIES]
+
+# Mois textuels rencontrés sur le site (turc et anglais), pour la
+# normalisation des dates — identiques à ceux du scraper.
+MOIS_TR = {"ocak": 1, "şubat": 2, "mart": 3, "nisan": 4, "mayıs": 5,
+           "haziran": 6, "temmuz": 7, "ağustos": 8, "eylül": 9, "ekim": 10,
+           "kasım": 11, "aralık": 12}
+MOIS_EN = {"january": 1, "february": 2, "march": 3, "april": 4, "may": 5,
+           "june": 6, "july": 7, "august": 8, "september": 9, "october": 10,
+           "november": 11, "december": 12}
+
+
+def lower_tr(texte):
+    """Minuscules TURQUES : 'I' -> 'ı' et 'İ' -> 'i' avant lower().
+
+    Sans cela, "22 KASIM 2019".lower() donne "kasim" (i avec point) alors
+    que MOIS_TR attend "kasım" (ı sans point) : le mois serait introuvable.
+    Aucun mois anglais ne contient de 'i', cette normalisation ne les
+    affecte donc pas.
+    """
+    return texte.replace('İ', 'i').replace('I', 'ı').lower()
+
+
+def parse_date(brut):
+    """Normalise une date vers "AAAA-MM-JJ", ou "" si introuvable.
+
+    Formats reconnus : "2021-03-15" et variantes (année d'abord),
+    "15.03.2021" / "15/03/2021" / "15 03 2021" (jour d'abord),
+    "15 Mart 2021" / "15 MART 2021" (mois turc),
+    "March 15, 2021" / "15 March 2021" (mois anglais).
+    """
+    if brut is None or (isinstance(brut, float) and math.isnan(brut)):
+        return ""
+    texte = lower_tr(str(brut).strip())
+    if not texte:
+        return ""
+    # 1) mois textuels turcs : "15 mart 2021"
+    m = re.search(r"\b(\d{1,2})\s+([a-zçğıöşü]+)\s+(\d{4})\b", texte)
+    if m and m.group(2) in MOIS_TR:
+        mois, jour, annee = MOIS_TR[m.group(2)], int(m.group(1)), int(m.group(3))
+        if 1 <= mois <= 12 and 1 <= jour <= 31:
+            return f"{annee:04d}-{mois:02d}-{jour:02d}"
+    # 2) mois textuels anglais : "march 15, 2021" puis "15 march 2021"
+    m = re.search(r"\b([a-z]+)\s+(\d{1,2}),?\s+(\d{4})\b", texte)
+    if m and m.group(1) in MOIS_EN:
+        mois, jour, annee = MOIS_EN[m.group(1)], int(m.group(2)), int(m.group(3))
+        if 1 <= jour <= 31:
+            return f"{annee:04d}-{mois:02d}-{jour:02d}"
+    m = re.search(r"\b(\d{1,2})\s+([a-z]+)\s+(\d{4})\b", texte)
+    if m and m.group(2) in MOIS_EN:
+        mois, jour, annee = MOIS_EN[m.group(2)], int(m.group(1)), int(m.group(3))
+        if 1 <= jour <= 31:
+            return f"{annee:04d}-{mois:02d}-{jour:02d}"
+    # 3) année d'abord : "2021-03-15" et variantes
+    m = re.search(r"\b(\d{4})[-./ ](\d{1,2})[-./ ](\d{1,2})\b", texte)
+    if m:
+        annee, mois, jour = int(m.group(1)), int(m.group(2)), int(m.group(3))
+        if 1 <= mois <= 12 and 1 <= jour <= 31:
+            return f"{annee:04d}-{mois:02d}-{jour:02d}"
+    # 4) jour d'abord : "15.03.2021", "15/03/2021", "15 03 2021"
+    m = re.search(r"\b(\d{1,2})[-./ ](\d{1,2})[-./ ](\d{4})\b", texte)
+    if m:
+        jour, mois, annee = int(m.group(1)), int(m.group(2)), int(m.group(3))
+        if 1 <= mois <= 12 and 1 <= jour <= 31:
+            return f"{annee:04d}-{mois:02d}-{jour:02d}"
+    return ""
+
+
+def agreger_themes(data, frequence):
+    """Compte les articles par période ('M' = mois, 'Y' = année).
+
+    Renvoie un dataframe indexé par le début de période (timestamp), avec
+    une colonne par thème (somme des booléens = nombre d'articles) et une
+    colonne `total_articles` (toutes thématiques confondues).
+
+    L'index est RÉINDEXÉ sur toute la plage de périodes : une période sans
+    aucun article daté apparaît avec des zéros, au lieu d'être sautée
+    silencieusement (les trous de couverture deviennent visibles).
+    """
+    d = data.dropna(subset=['date_article']).copy()
+    d['periode'] = d['date_article'].dt.to_period(frequence)
+    cols = [col for col, _, _ in THEMES_EVO]
+    compte = d.groupby('periode')[cols].sum().astype(int)
+    compte['total_articles'] = d.groupby('periode').size()
+    if len(compte):
+        plage = pd.period_range(compte.index.min(), compte.index.max(),
+                                freq=frequence)
+        compte = compte.reindex(plage, fill_value=0)
+    compte.index = compte.index.to_timestamp()
+    compte.index.name = 'periode'
+    return compte
+
+
+def index_pour_csv(tableau, frequence):
+    """Formate l'index de période en texte lisible ('2021-03' ou '2021')."""
+    t = tableau.copy()
+    if frequence == 'M':
+        t.index = t.index.strftime('%Y-%m')
+        t.index.name = 'mois'
+    else:
+        t.index = t.index.strftime('%Y')
+        t.index.name = 'annee'
+    return t
+
+
+def renommer_themes(tableau):
+    """Renomme les colonnes booléennes en labels lisibles pour les graphs."""
+    return tableau.rename(columns={col: label for col, label, _ in THEMES_EVO})[
+        [label for _, label, _ in THEMES_EVO]]
+
+
+def barplots_evolution(valeurs, frequence, titre, ylabel, chemin):
+    """Un subplot vertical de barres par thème.
+
+    `valeurs` : dataframe indexé par timestamp, une colonne par thème
+    (déjà renommée avec les labels lisibles).
+    """
+    import matplotlib
+    matplotlib.use('Agg')           # backend sans interface (export PNG)
+    import matplotlib.pyplot as plt
+
+    labels = [label for _, label, _ in THEMES_EVO]
+    periodes = [p.strftime('%Y-%m' if frequence == 'M' else '%Y')
+                for p in valeurs.index]
+    positions = list(range(len(valeurs)))
+    # ~24 ticks maximum pour ne pas surcharger l'axe des x
+    pas = max(1, math.ceil(len(valeurs) / 24))
+    ticks = positions[::pas]
+
+    fig, axes = plt.subplots(len(labels), 1, sharex=True,
+                             figsize=(16, 3.4 * len(labels)))
+    for ax, label, (_, _, couleur) in zip(axes, labels, THEMES_EVO):
+        # NaN (mois sans aucun article : part indéfinie) tracée à 0 ;
+        # le CSV, lui, conserve les cellules vides.
+        ax.bar(positions, valeurs[label].fillna(0), color=couleur, width=0.8)
+        ax.set_ylabel(ylabel)
+        ax.set_title(label, loc='left', fontsize=11)
+        ax.grid(axis='y', alpha=0.3)
+        ax.set_axisbelow(True)
+    axes[-1].set_xticks(ticks)
+    axes[-1].set_xticklabels([periodes[i] for i in ticks],
+                             rotation=45, ha='right')
+    fig.suptitle(titre, fontsize=13)
+    fig.tight_layout(rect=[0, 0, 1, 0.99])
+    fig.savefig(chemin, dpi=150, bbox_inches='tight')
+    plt.close(fig)
+    print(f"  {chemin}")
+
+
+print("\n" + "=" * 60)
+print("ÉVOLUTION TEMPORELLE DES THÉMATIQUES")
+print("=" * 60)
+
+# Préparation : dates normalisées + exclusion des articles sans date
+_df_evo = df.copy()
+_df_evo['date_iso'] = _df_evo['date'].fillna('').apply(parse_date)
+_df_evo['date_article'] = pd.to_datetime(
+    _df_evo['date_iso'].replace('', pd.NA), format='%Y-%m-%d', errors='coerce')
+nb_sans_date = int(_df_evo['date_article'].isna().sum())
+if nb_sans_date:
+    print(f"ATTENTION : {nb_sans_date} articles sans date valide "
+          "(exclus des agrégations temporelles)")
+_bornes = _df_evo['date_article'].dropna()
+if len(_bornes):
+    print(f"Période couverte : {_bornes.min():%Y-%m-%d} -> {_bornes.max():%Y-%m-%d}")
+
+os.makedirs(DOSSIER_EVOLUTION, exist_ok=True)
+
+# Dataframes de comptages (année ET mois)
+# Seuls les barplots sont mensuels ; le dataframe annuel est gardé
+# pour les tableaux.
+for frequence, nom in [('Y', 'annee'), ('M', 'mois')]:
+    compte = agreger_themes(_df_evo, frequence)
+    csv_path = os.path.join(DOSSIER_EVOLUTION, f'comptages_themes_{nom}.csv')
+    index_pour_csv(compte, frequence).to_csv(csv_path, encoding='utf-8-sig')
+    print(f"{csv_path} ({len(compte)} périodes)")
+
+# Barplot des effectifs, MENSUEL
+_compte_m = agreger_themes(_df_evo, 'M')
+_png_path = os.path.join(DOSSIER_EVOLUTION, 'effectifs_themes_mois.png')
+barplots_evolution(renommer_themes(_compte_m), 'M',
+                   "Nombre d'articles mentionnant chaque thème — par mois",
+                   "Articles", _png_path)
+
+# Part de chaque thème dans l'activité générale du site, par mois
+_cols = [col for col, _, _ in THEMES_EVO]
+_parts = _compte_m[_cols].div(_compte_m['total_articles'], axis=0) * 100
+_parts_csv = os.path.join(DOSSIER_EVOLUTION, 'parts_themes_mois.csv')
+index_pour_csv(_parts, 'M').to_csv(_parts_csv, encoding='utf-8-sig')
+print(f"{_parts_csv} ({len(_parts)} mois)")
+_png_path = os.path.join(DOSSIER_EVOLUTION, 'parts_themes_mois.png')
+barplots_evolution(renommer_themes(_parts), 'M',
+                   "Part de chaque thème dans l'activité générale du site — par mois",
+                   "% des articles du mois", _png_path)
+
+print(f"\nÉvolution sauvegardée dans ./{DOSSIER_EVOLUTION}/")
