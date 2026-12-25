@@ -205,7 +205,7 @@ REGEX_PRE = {
     r"(?!\s*[/]?\s*(?:\w+\s+){0,5}(?:İlkokul|Ortaokul|Lise\w*|Okul\w*|Mesleki|\d+\.))"
     r"(?!\s*,\s*\w+\s+ve\s+\w+\s+Belediye\w*)"
     r"(?![^\n.]{0,40}(?:Eğitim\s+Vak\w*|Eğitim\s+Merkez\w*|Gençlik\s+Koordinatörü|Değerler\s+Eğitimi?|Yüzme\s+Havuz|Şehir\s+Kütüphane|Vefa\s+Destek|Çocuk\s+Festival|Mesleki\s+Eğitim))"
-    r"|Roma [İi]mparatorlu[ğg]u|Antik Roma|Bizans"
+    r"|Roma [İi]mparatorlu[ğg]u|Antik Roma|Bizans(?!\W{0,3}(?:hevesli\w*|artık\w*|oyun\w*|benzetme\w*|hayran\w*))"
     r"|\bHun(?:lar)?\b(?!\s+(?:Sen|Manet)\b)"
     r"|Orhun\s+(?:Yaz[ıi]tlar|Abideler|An[ıi]tlar|Kitabeler)|Orhun['’](?:da|de|dan|den)"
     r"|G[öo]kt[üu]rk(?:ler|li|Kitabeler\w*|Devlet\w*|dönem\w*|Kağan\w*|Yaz[ıi]t\w*|Abide\w*)"
