@@ -201,7 +201,7 @@ REGEX_PRE = {
     r"|Kongre\s+Merkez\w*|M[üu]ft[üu]l\w*|Atletizm\s+Pist\w*|Pist\w*|ba[şs]ta\s+olmak\s+üzere"
     r"|Gençlik\s+Merkez\w*|Halk\s+Eğitim|M[üu]d[üu]rl[üu]k|Garı|Gari\b|sakin\w*"
     r"|Çiçek\s+Bahçesi|Umut\s+Evi|Şube\w*|Kızılay|Sosyal\s+Tesis\w*|ve\s+Karatay\s+Belediye\w*"
-    r"|gönüll\w*|Başkan\w*|Birim\w*|Yüzme\s+Havuz\w*|Vefa\s+Destek\w*|Kütüphan\w*|Şivlilik|Çocuk\s+Festival\w*|olarak))"
+    r"|gönüll\w*|Başkan\w*|Birim\w*|Yüzme\s+Havuz\w*|Vefa\s+Destek\w*|Kütüphan\w*|Şehir\s+Kütüphan\w*|Şivlilik|Çocuk\s+Festival\w*|olarak))"
     r"(?!\s*[/]?\s*(?:\w+\s+){0,5}(?:İlkokul|Ortaokul|Lise\w*|Okul\w*|Mesleki|\d+\.))"
     r"(?!\s*,\s*\w+\s+ve\s+\w+\s+Belediye\w*)"
     r"(?![^\n.]{0,40}(?:Eğitim\s+Vak\w*|Eğitim\s+Merkez\w*|Gençlik\s+Koordinatörü|Değerler\s+Eğitimi?|Yüzme\s+Havuz|Şehir\s+Kütüphane|Vefa\s+Destek|Çocuk\s+Festival|Mesleki\s+Eğitim))"
@@ -212,7 +212,7 @@ REGEX_PRE = {
     r"|O[ğg]uz\s+Ka[ğg]an(?!\s+(?:Usta|Köksal)\b)(?!\s+(?:\w+\s+){1,4}(?:Okul\w*|İlkokul\w*|Ortaokul\w*))"
     r"|O[ğg]uzlar(?!\s+Mahalle)|O[ğg]uzname"
     r"|\bBeylik(?!düzü|ova)(?!\s+tabanca)\w*"
-    r"|Mo[ğg]ol(?!istan)(?![^\n.]{0,40}(?:Mantı|yarış))\w*"
+    r"|Mo[ğg]ol(?!istan)(?!ca\b)(?![^\n.]{0,40}(?:Mantı|yarış))\w*"
     r"|Karahanl[ıi]|Gazneli"
     r"|Eyy[üu]bi(?!ye\b)(?!yeli\b)\w*(?!\s+(?:Sosyal\s+Tesis|Anadolu\s+İmam|İlkokul|Ortaokul|Okul\w*|Havaliman\w*))"
     r"(?![^\n.]{0,40}(?:çizgi\s+film|Tarzan))"
@@ -266,6 +266,9 @@ REGEX_PRE = {
     r"|\bNeolitik(?=\s+(?:dönem|çağ))|\bPaleolitik(?=\s+(?:dönem|çağ))|\bKalkolitik(?=\s+(?:dönem|çağ))"
     r"|\bTunç\s+Çağ\w*|\bDemir\s+Çağ\w*"
     r"|\bHellenistik(?=\s+(?:dönem|çağ|krallık|Yunan))|\bHelenistik(?=\s+(?:dönem|çağ|krallık|Yunan))"
+    r"|\bLikya\b(?!\s+(?:İzci|Kulüb|Spor))|\bLikyal\w*"
+    r"|\bLykia\b(?!\s+(?:İzci|Kulüb|Spor))"
+    r"|G[öo]kt[üu]rk\s+Alfab\w*"
     r")"
 ),
     'fr': (
