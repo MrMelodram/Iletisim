@@ -272,9 +272,9 @@ REGEX_PRE = {
     r"|G[öo]kt[üu]rk\s+Kitabeler\w*"
     r"|Dan[ıi]şmend\s+Gaziler\w*|Melik\s+Dan[ıi]şmend"
     r"|Terken\s+Hatun"
-    r"|\bMevlana\b(?!\s+(?:Mahalle\w*|Cadde\w*|Bulvar\w*|Sokak\w*|Meydan\w*|Cami\w*|Çarşı\w*|Kütüphan\w*|Kültür\s+Merkez\w*|Kalkınma\s+Ajans\w*|Semt\s+Konağı|Konağı|Üniversite\w*|Okul\w*|Program\w*|İdris\b|Idris\b|adı\s+verilen\w*|Anadolu\s+Lise\w*))"
-    r"|\bMevlânâ\b(?!\s+(?:Mahalle\w*|Cadde\w*|Bulvar\w*|Sokak\w*|Meydan\w*|Cami\w*|Çarşı\w*|Kütüphan\w*|Kültür\s+Merkez\w*|Kalkınma\s+Ajans\w*|Semt\s+Konağı|Konağı|Üniversite\w*|Okul\w*|Program\w*|İdris\b|Idris\b|adı\s+verilen\w*|Anadolu\s+Lise\w*))"
-    r"|\bHacı\s+Bektaş\b(?!\s+(?:Mahalle\w*|Cadde\w*|Bulvar\w*|Sokak\w*|Meydan\w*|Cami\w*|Çarşı\w*|Kütüphan\w*|Kültür\s+Merkez\w*|Üniversite\w*|Okul\w*|Veli\s+Üniversite\w*))"
+    r"|\bMevlana(?:lar|lı|li)?\b(?!\s+(?:Mahalle\w*|Cadde\w*|Bulvar\w*|Sokak\w*|Meydan\w*|Cami\w*|Çarşı\w*|Kütüphan\w*|Kültür\s+Merkez\w*|Kalkınma\s+Ajans\w*|Semt\s+Konağı|Konağı|Üniversite\w*|Okul\w*|Program\w*|İdris\b|Idris\b|adı\s+verilen\w*|Anadolu\s+Lise\w*))"
+    r"|\bMevlânâ(?:lar|lı|li)?\b(?!\s+(?:Mahalle\w*|Cadde\w*|Bulvar\w*|Sokak\w*|Meydan\w*|Cami\w*|Çarşı\w*|Kütüphan\w*|Kültür\s+Merkez\w*|Kalkınma\s+Ajans\w*|Semt\s+Konağı|Konağı|Üniversite\w*|Okul\w*|Program\w*|İdris\b|Idris\b|adı\s+verilen\w*|Anadolu\s+Lise\w*))"
+    r"|\bHacı\s*Bektaş\b(?!\s*(?:oğlu|ilçe\w*|İlçe\w*)|\s+(?:Mahalle\w*|Cadde\w*|Bulvar\w*|Sokak\w*|Meydan\w*|Cami\w*|Çarşı\w*|Kütüphan\w*|Kültür\s+Merkez\w*|Üniversite\w*|Okul\w*|Veli\s+Üniversite\w*))"
     r")"
 ),
     'fr': (
