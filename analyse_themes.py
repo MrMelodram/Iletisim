@@ -181,7 +181,7 @@ GENERIC = {
 
 
 # Mots exclus AVANT kazı dans la phrase (terrassement, infrastructure...)
-_KAZI_AVANT = (r"t[üu]nel|baraj|asfalt|dolgu|TBM|metro|Marmaray|cami|peynir|sulama|in[şs]aat|[şs]antiye"
+_KAZI_AVANT = (r"t[üu]nel|baraj|asfalt|dolgu|TBM|metro|Marmaray|cami|fosil\w*|peynir|sulama|in[şs]aat|[şs]antiye"
                r"|makine\w*|makinal\w*|h[ıi]z[ıi]\w*|metre\b|metrek[üu]p"
                r"|enkaz\w*|Altyap[ıi]\w*|üst\s+yap[ıi]\w*|karayol\w*|D-100|TOKİ|\bsel\b")
 # Mots exclus APRÈS kazı dans la phrase
@@ -191,7 +191,7 @@ _KAZI_APRES = _KAZI_AVANT
 _KAZI = (r"(?:^|(?<=[.\n])\s*)"
          r"(?:(?!(?:" + _KAZI_AVANT + r"))[^\n.])*"
          r"\bKaz[ıi](?:lar\w*|s[ıi]n\w*)?\b"
-         r"(?!\s+me[şs]hur)(?!\s+makine)(?!\s+ORAN)(?!\s+yap[ıi]lan)(?!\s+Seleksiyonu\b)"
+         r"(?!\s+me[şs]hur)(?!\s+makine)(?!\s+ORAN)(?!\s+yap[ıi]lan)(?!\s+Seleksiyonu\b)(?![\s\S]{0,300}fosi\w*)"
          r"(?![^\n.]*(?:" + _KAZI_APRES + r"))")
 
 
@@ -223,7 +223,7 @@ REGEX_PRE = {
     r"|Dan[ıi]şmendl[ıi]"
     r"|Meng[üu][çc]eko[ğg]ullar[ıi]\w*"
     r"|Pe[çc]enek|K[ıi]p[çc]ak|[İi]lhanl[ıi]"
-    r"|\bArkeolog(?!\w*\s+işidir\b)(?!\w*\s*,\s*geoteknik\b)\w*|H[öo]y[üu][ğg]\w*|Sarn[ıi][çc]\w*"
+    r"|\bArkeolog(?!\w*\s+işidir\b)(?!\w*\s*,\s*geoteknik\b)(?!\w*ındır\b)(?!\w*\s+tarafından\s+incelensin\b)(?!\w*\s+işte\s+az\s+önce\b)\w*|H[öo]y[üu][ğg]\w*|Sarn[ıi][çc]\w*"
     r"|(?<!gastronomik bir )(?<!zengin )Mozaik\w*(?!\s+sanat\w*)(?![^\n.]{0,40}(?:atölye|ergoterapi|drama|hasır|örgü|ipek|dokuma|saf\s+sıvı|filografi|ahşap|oyma|iğne))"
     r"|Alacah[öo]y[üu]k|[Çç]atalh[öo]y[üu]k(?!\s+Kadın\w*)|G[öo]beklitepe"
     r"|Antik\s+[Kk]ent\w*"
@@ -257,7 +257,7 @@ REGEX_PRE = {
     r"(?!['’](?:da|de|ya|ye)\b)"
     r"(?![^\n.]{0,50}(?:Kooperat\w*|Çiçek\s+Bahçe|Millet\s+Bahçe|Müdür\w*|Kurs\w*|Başkan\w*|Kaymakam|Belediye|[İi]l[çc]e\w*|Okul\w*|Üniversite|Kızılay|Müftül\w*))"
     r"|\bArtuklu(?:lar|lı|li)\b"
-    r"|\bTroya\b(?!\s+(?:Kültür\s+Merkez\w*|Operas\w*|Uluslararası\w*|Satranç\w*|Turnuva\w*))"
+    r"|\bTroya\b(?!\s+(?:Kültür\s+Merkez\w*|Eğitim\w*|Kampüs\w*|Operas\w*|Uluslararası\w*|Satranç\w*|Turnuva\w*))"
     r"(?![^\n.]{0,30}(?:Satranç|Turnuva|Yarış))"
     r"|\bKommagene\w*"
     r"|\bSide\b"
@@ -272,9 +272,18 @@ REGEX_PRE = {
     r"|G[öo]kt[üu]rk\s+Kitabeler\w*"
     r"|Dan[ıi]şmend\s+Gaziler\w*|Melik\s+Dan[ıi]şmend"
     r"|Terken\s+Hatun"
-    r"|\bMevlana(?:lar|lı|li)?\b(?!\s+(?:Mahalle\w*|Cadde\w*|Bulvar\w*|Sokak\w*|Meydan\w*|Cami\w*|Çarşı\w*|Kütüphan\w*|Kültür\s+Merkez\w*|Kalkınma\s+Ajans\w*|Semt\s+Konağı|Konağı|Üniversite\w*|Okul\w*|Program\w*|İdris\b|Idris\b|Halit\b|adı\s+verilen\w*|Anadolu\s+Lise\w*))"
-    r"|\bMevlânâ(?:lar|lı|li)?\b(?!\s+(?:Mahalle\w*|Cadde\w*|Bulvar\w*|Sokak\w*|Meydan\w*|Cami\w*|Çarşı\w*|Kütüphan\w*|Kültür\s+Merkez\w*|Kalkınma\s+Ajans\w*|Semt\s+Konağı|Konağı|Üniversite\w*|Okul\w*|Program\w*|İdris\b|Idris\b|Halit\b|adı\s+verilen\w*|Anadolu\s+Lise\w*))"
-    r"|\bHacı\s*Bektaş\b(?!\s*(?:oğlu|ilçe\w*|İlçe\w*)|\s+(?:Mahalle\w*|Cadde\w*|Bulvar\w*|Sokak\w*|Meydan\w*|Cami\w*|Çarşı\w*|Kütüphan\w*|Kültür\s+Merkez\w*|Üniversite\w*|Okul\w*|Veli\s+Üniversite\w*))"
+    r"|\b(?:Mevlana|Mevlâna)(?:lar|lı|li)?\b(?!\s+(?:Mahalle\w*|Cadde\w*|Bulvar\w*|Sokak\w*|Meydan\w*|Cami\w*|Çarşı\w*|Kütüphan\w*|Kültür\s+Merkez\w*|Eğitim\w*|Kampüs\w*|Kalkınma\s+Ajans\w*|Semt\s+Konağı|Konağı|Üniversite\w*|Okul\w*|Program\w*|İdris\b|Idris\b|Halit\b|adı\s+verilen\w*|Anadolu\s+Lise\w*))(?!\s*,\s*Mimar\s+Sinan\b)"
+    r"|\bMevlânâ(?:lar|lı|li)?\b(?!\s+(?:Mahalle\w*|Cadde\w*|Bulvar\w*|Sokak\w*|Meydan\w*|Cami\w*|Çarşı\w*|Kütüphan\w*|Kültür\s+Merkez\w*|Eğitim\w*|Kampüs\w*|Kalkınma\s+Ajans\w*|Semt\s+Konağı|Konağı|Üniversite\w*|Okul\w*|Program\w*|İdris\b|Idris\b|Halit\b|adı\s+verilen\w*|Anadolu\s+Lise\w*))(?!\s*,\s*Mimar\s+Sinan\b)"
+    r"|\bHacı\s*Bektaş\b(?!\s*(?:oğlu|ilçe\w*|İlçe\w*)|\s+(?:Mahalle\w*|Cadde\w*|Bulvar\w*|Sokak\w*|Meydan\w*|Cami\w*|Çarşı\w*|Kütüphan\w*|Kültür\s+Merkez\w*|Eğitim\w*|Kampüs\w*|Üniversite\w*|Okul\w*|Veli\s+Üniversite\w*))"
+    r"|\bHierapolis\b"
+    r"|\bAspendos\b(?=[^\n.]{0,140}(?:Antik|Tiyatro|Opera|Bale))"
+    r"|\bHarran\b(?!\s+(?:Üniversite\w*|Belediye\w*|GAP\b|Teknoloji\w*))(?=[^\n.]{0,180}(?:UNESCO|tarihi|kadim|antik|ören|bilim\s+merkezi|İlk\s+Üniversite|arkeo|kazı))"
+    r"|(?:UNESCO|İslamiyet\s+öncesinden)[^.\n]{0,180}Harran"
+    r"|\bZeugma\b(?![^\n.]{0,100}(?:TEKNOFEST|araç|takım|yarış|spor))"
+    r"|\bRumkale\b(?=[^\n.]{0,160}(?:Antik|Roma|Tarihi|Su\s+Sporları))|Tarihi\s+Rumkale"
+    r"|\bAkdamar\b(?=[^\n.]{0,140}Kilise)"
+    r"|\bSangarios\b"
+    r"|Doğu\s+Roma\s+İmparatoru[^.\n]{0,120}Ayasofya|Justinianus[^.\n]{0,120}Ayasofya"
     r")"
 ),
     'fr': (
