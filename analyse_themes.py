@@ -358,12 +358,27 @@ OTTO_V16_ADDS = (
         r")"
 )
 
+OTTO_V17_ADDS = (
+        r"|Kut[\w'’]*\s+Amare\b"
+        r"|Trablusgarp\b"
+        r"|Mercidabık\s+Seferi\b"
+        r"|Merzifonlu\s+Kara\s+Mustafa\b"
+        r"|Viyana\s+kuşatma\w*\b"
+        r"|Balkan\s+Sava[şs][ıi]\w*\b"
+        r"|93\s+Harbi\b"
+        r"|Çelebi\s+Mehmetler\w*\b"
+        r"|Çanakkale\s+Sava[şs][ıi]\b"
+        r"|Niğbolu(?:['’](?:da|de|den|ye)\b|\s+(?:Sava[şs][ıi]\w*|Zafer\w*|Fethi\w*))"
+        r"|Ayasofya\b(?=[^\n.]{0,240}(?:kapıların\w*\s+(?:hamd\s+olsun\s+)?açtı|restorasyon|güçlendirme|galeriler?\b|keşfedildi|zincirler\w*\s+kırıl|yeniden\s+ibadete\s+aç))"
+)
+
+
 
 REGEX_OTTO = {
     'tr': (
-        r"(Osmanl[ıi](?!\s+tokad\w*)(?!\s+İmparatorlu[ğg]u\'?nu\s+yeni[dn]\w*)|Osman Gazi(?!\s*K[öo]pr[üu])(?![^\n.]{0,140}(?:Köpr\w*|Yüzer\s+Üretim\s+Platformu|Yüzer\s+platformu|Platform\w*|platform\w*|mürettebat|liman|Liman|Karadeniz|Sakarya|Gaz|gaz|yüzen|enerji|fabrika|personel|istemezük|Filyos|Zonguldak|görev\s+yeri|uğurlan|uğurlama))|Orhan Gazi"
+        r"(Osmanl[ıi](?!\s+tokad\w*)(?!\s+tokatına\b)(?!\s+İmparatorlu[ğg]u\'?nu\s+yeni[dn]\w*)|Osman Gazi(?!\s*K[öo]pr[üu])(?![^\n.]{0,140}(?:Köpr\w*|Yüzer\s+Üretim\s+Platformu|Yüzer\s+platformu|Platform\w*|platform\w*|mürettebat|liman|Liman|Karadeniz|Sakarya|Gaz|gaz|yüzen|enerji|fabrika|personel|istemezük|Filyos|Zonguldak|görev\s+yeri|uğurlan|uğurlama))|Orhan Gazi"
         r"|Fatih Sultan Mehmet(?!\s*K[öo]pr[üu])(?![^\n.]{0,140}(?:Köpr\w*|Havaliman\w*|Hastane\w*|Meydan\w*|Üniversite\w*|İlkokul\w*|Ortaokul\w*|Lise\w*|Okul\w*|Platform\w*))"           # PAS le pont
-        r"|Yavuz (?:Sultan )?Selim(?!\s*K[öo]pr[üu])(?![^\n.]{0,140}(?:Köpr\w*|Havaliman\w*|Hastane\w*|Meydan\w*|Köşger|Kıran|Üniversite\w*|Okul\w*|Platform\w*|sondaj|gemi|sismik))"       # PAS le pont
+        r"|Yavuz (?:Sultan )?Selim(?!\s+Akkoç\b)(?!\s*K[öo]pr[üu])(?![^\n.]{0,140}(?:Köpr\w*|Havaliman\w*|Hastane\w*|Meydan\w*|Köşger|Kıran|Üniversite\w*|Okul\w*|Platform\w*|sondaj|gemi|sismik))"       # PAS le pont
         r"|Kanuni Sultan S[üu]leyman|Kanunî"
         r"|Yıldırım Bayez[ıi]t|[Çç]elebi Mehmed"
         r"|Beyaz[ıi]t Camii|II\.?\s*Beyaz[ıi]t"
@@ -381,7 +396,7 @@ REGEX_OTTO = {
         r"|Topkap[ıi]\s+Saray[ıi]?\w*"                          # palais ottoman
         r"|Sar[ıi]kam[ıi][şs]\s+(?:[Şş]ehit\w*|Harek\w*)"       # v10 : campagne de Sarıkamış (1914-15) et ses commémorations ; PAS la ville/route
         r"|dev[şs]irme(?=\s+(?:sistem\w*|usul\w*|ocağı|asker\w*|çocuk\w*|kanun\w*|yöntem\w*|toplama\w*))|(?<!\w)mimar\s+sinan(?!\w)(?!\s+(?:Üniversite|Hastane|Merkez|Okul|Kültür|Sanat|Mimarlık|Ofis|Şirket|Organize\s+Sanayi|Kongre\s+Merkezi|Köprüsü|Mahalle|Kavşağı))(?![^\n.]{0,100}(?:Gülabibey|Karakeçili|Milönü|Bahabey|Mevlana\s+mahalle|Ferhatpaşa|Kayışdağı|İnönü|İçerenköy|Çamaşırcı|Mustafa Kemal|Aşık Veysel|Yeni Çamlıca))|(?<!\w)K[öo]pr[üu]l[üu](?!\w)(?=\s+(?:Mehmed|Mehmet|Ahmed|Ahmet|Ali|Muslih|Faz[ıi]l|S[üu]leyman|Saleh|Salih|[Öo]mer|H[üu]seyin|Paşa|Vezir|Sadrazam|Cami\w*|Külliye\w*|Saray\w*|Çeşme\w*|Hamam\w*|Medrese\w*|Türbe\w*|aile\w*|hanedan\w*|dönemi\w*|devri\w*)\b)"
-        r"|" + SULTANS_CTX_TR_OTTO + OTTO_V16_ADDS + ")"
+        r"|" + SULTANS_CTX_TR_OTTO + OTTO_V16_ADDS + OTTO_V17_ADDS + ")"
     ),
     'fr': (
         r"(ottoman\w*|osmanli\w*|janissaire\w*"
@@ -475,6 +490,63 @@ REGEXES = {
     'HIST': {lang: re.compile(p, re.IGNORECASE | re.MULTILINE) for lang, p in REGEX_HISTOIRE.items()},
 }
 
+_VENUE_MODERN_FULL = re.compile(
+    r'(?:(?:Çırağan|Dolmabahçe|Beylerbeyi)\s+Saray\w*'
+    r'|Vahd(?:ettin|eddin)\s+Köşkü\w*'
+    r'|Rami\s+Kütüphanesi\w*'
+    r'|Fatih\s+Cami\w*'
+    r'|Valide\s+Sultan\s+Cami\w*'
+    r'|Piyale\s+Paşa\s+Cami\w*'
+    r'|Mercan\s+Yeni\s+Cami\w*'
+    r'|Sultanahmet'
+    r'|Eyüp\s+Sultan'
+    r'|Ayasofya)',
+    re.IGNORECASE,
+)
+_VENUE_HISTORICAL_CTX = re.compile(r'tarihî\s+kışla|kültürel\s+miras|19\.\s*yüzyıl', re.IGNORECASE)
+_VENUE_MODERN_CTX = re.compile(
+    r'görüş|kabul|yemek|kahvaltı|toplantı|zirve|konferans|müzakere|'
+    r'canlı\s+bağlantı|video|helikopter|karşıl|ağırlad|misafir|hediye|takdim|'
+    r'bir\s+araya|geçti|geldi|hareket\s+etti|konuk|cenaze|musalla|hazire|defned|'
+    r'miting|kongre|selfie|fotoğraf|festival|NATO|Uber|otopark|inşaat|düzenlen|'
+    r'sahne|canlı\s+yayın|cuma\s+namazı|çıkış|işgal|bira|seçim|Formula|F1|'
+    r'ahirete|tabut|toprağa|mezar|kabir|ödül|sohbet|ofis',
+    re.IGNORECASE,
+)
+
+
+def _filtre_lieux_modernes(txt):
+    matches = list(REGEXES['OTTO']['tr'].finditer(txt))
+    if not matches:
+        return txt
+    spans = []
+    for match in matches:
+        is_venue = bool(_VENUE_MODERN_FULL.fullmatch(match.group(0)))
+        if not is_venue and match.group(0).lower() == 'fatih sultan mehmet':
+            is_venue = bool(re.match(r'\s+Cami', txt[match.end():], re.IGNORECASE))
+        if not is_venue:
+            return txt
+        if match.group(0).lower() == 'ayasofya' and re.search(
+            r'Ayasofya[\s\S]{0,300}(?:zincir|restorasyon|galer|ibadete\s+aç|kapıların\w*\s+(?:hamd\s+olsun\s+)?açtı|kilise)',
+            txt,
+            re.IGNORECASE,
+        ):
+            return txt
+        context = txt[max(0, match.start() - 400):match.end() + 400]
+        if match.group(0).lower() == 'ayasofya' and (
+            not re.search(r'cuma\s+namazı', context, re.IGNORECASE)
+            or re.search(r'zincir|restorasyon|galer|ibadete\s+aç|kilise', context, re.IGNORECASE)):
+            return txt
+        if _VENUE_HISTORICAL_CTX.search(context):
+            return txt
+        if not _VENUE_MODERN_CTX.search(context):
+            return txt
+        spans.append(match.span())
+    for start, end in reversed(spans):
+        txt = txt[:start] + ' ' * (end - start) + txt[end:]
+    return txt
+
+
 # =====================================================================
 # 3. CLASSIFICATION EN 2 ÉTAPES
 # =====================================================================
@@ -487,6 +559,8 @@ def detecter(texte, lang):
     if lang not in REGEXES['HIST']:
         lang = 'tr'   # langue non couverte : on tente le turc
     txt = texte_net(texte)
+    if lang == 'tr':
+        txt = _filtre_lieux_modernes(txt)
     hist = bool(REGEXES['HIST'][lang].search(txt))
     if not hist:
         return False, False, False, False
