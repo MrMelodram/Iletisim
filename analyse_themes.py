@@ -369,7 +369,7 @@ OTTO_V17_ADDS = (
         r"|Çelebi\s+Mehmetler\w*\b"
         r"|Çanakkale\s+Sava[şs][ıi]\b"
         r"|Niğbolu(?:['’](?:da|de|den|ye)\b|\s+(?:Sava[şs][ıi]\w*|Zafer\w*|Fethi\w*))"
-        r"|Ayasofya\b(?=[^\n.]{0,240}(?:restorasyon|güçlendirme|galeriler?\b|keşfedildi|zincirler\w*\s+kırıl|yeniden\s+ibadete\s+aç))"
+        r"|Ayasofya\b(?=[^\n.]{0,240}(?:kapıların\w*\s+(?:hamd\s+olsun\s+)?açtı|restorasyon|güçlendirme|galeriler?\b|keşfedildi|zincirler\w*\s+kırıl|yeniden\s+ibadete\s+aç))"
 )
 
 
@@ -490,25 +490,56 @@ REGEXES = {
     'HIST': {lang: re.compile(p, re.IGNORECASE | re.MULTILINE) for lang, p in REGEX_HISTOIRE.items()},
 }
 
-_VAHDETTIN_KOSKU = re.compile(r'Vahd(?:ettin|eddin)\s+Köşkü\w*', re.IGNORECASE)
-_VAHDETTIN_MODERN_CTX = re.compile(
-    r'görüş|kabul|yemek|kahvaltı|toplantı|zirve|canlı\s+bağlantı|'
-    r'video\s+konferans|helikopter|karşıl|ağırlad|misafir|hediye|takdim|'
-    r'bir\s+araya|geçti|geldi|hareket\s+etti|konuk',
+_VENUE_MODERN_FULL = re.compile(
+    r'(?:(?:Çırağan|Dolmabahçe|Beylerbeyi)\s+Saray\w*'
+    r'|Vahd(?:ettin|eddin)\s+Köşkü\w*'
+    r'|Rami\s+Kütüphanesi\w*'
+    r'|Fatih\s+Cami\w*'
+    r'|Valide\s+Sultan\s+Cami\w*'
+    r'|Piyale\s+Paşa\s+Cami\w*'
+    r'|Mercan\s+Yeni\s+Cami\w*'
+    r'|Sultanahmet'
+    r'|Eyüp\s+Sultan'
+    r'|Ayasofya)',
+    re.IGNORECASE,
+)
+_VENUE_HISTORICAL_CTX = re.compile(r'tarihî\s+kışla|kültürel\s+miras|19\.\s*yüzyıl', re.IGNORECASE)
+_VENUE_MODERN_CTX = re.compile(
+    r'görüş|kabul|yemek|kahvaltı|toplantı|zirve|konferans|müzakere|'
+    r'canlı\s+bağlantı|video|helikopter|karşıl|ağırlad|misafir|hediye|takdim|'
+    r'bir\s+araya|geçti|geldi|hareket\s+etti|konuk|cenaze|musalla|hazire|defned|'
+    r'miting|kongre|selfie|fotoğraf|festival|NATO|Uber|otopark|inşaat|düzenlen|'
+    r'sahne|canlı\s+yayın|cuma\s+namazı|çıkış|işgal|bira|seçim|Formula|F1|'
+    r'ahirete|tabut|toprağa|mezar|kabir|ödül|sohbet|ofis',
     re.IGNORECASE,
 )
 
 
-def _filtre_vahdettin_moderne(txt):
+def _filtre_lieux_modernes(txt):
     matches = list(REGEXES['OTTO']['tr'].finditer(txt))
     if not matches:
         return txt
     spans = []
     for match in matches:
-        if not _VAHDETTIN_KOSKU.fullmatch(match.group(0)):
+        is_venue = bool(_VENUE_MODERN_FULL.fullmatch(match.group(0)))
+        if not is_venue and match.group(0).lower() == 'fatih sultan mehmet':
+            is_venue = bool(re.match(r'\s+Cami', txt[match.end():], re.IGNORECASE))
+        if not is_venue:
             return txt
-        context = txt[max(0, match.start() - 300):match.end() + 300]
-        if not _VAHDETTIN_MODERN_CTX.search(context):
+        if match.group(0).lower() == 'ayasofya' and re.search(
+            r'Ayasofya[\s\S]{0,300}(?:zincir|restorasyon|galer|ibadete\s+aç|kapıların\w*\s+(?:hamd\s+olsun\s+)?açtı|kilise)',
+            txt,
+            re.IGNORECASE,
+        ):
+            return txt
+        context = txt[max(0, match.start() - 400):match.end() + 400]
+        if match.group(0).lower() == 'ayasofya' and (
+            not re.search(r'cuma\s+namazı', context, re.IGNORECASE)
+            or re.search(r'zincir|restorasyon|galer|ibadete\s+aç|kilise', context, re.IGNORECASE)):
+            return txt
+        if _VENUE_HISTORICAL_CTX.search(context):
+            return txt
+        if not _VENUE_MODERN_CTX.search(context):
             return txt
         spans.append(match.span())
     for start, end in reversed(spans):
@@ -529,7 +560,7 @@ def detecter(texte, lang):
         lang = 'tr'   # langue non couverte : on tente le turc
     txt = texte_net(texte)
     if lang == 'tr':
-        txt = _filtre_vahdettin_moderne(txt)
+        txt = _filtre_lieux_modernes(txt)
     hist = bool(REGEXES['HIST'][lang].search(txt))
     if not hist:
         return False, False, False, False
