@@ -183,12 +183,13 @@ GENERIC = {
 # Mots exclus AVANT kazı dans la phrase (terrassement, infrastructure...)
 _KAZI_AVANT = (r"t[üu]nel|baraj|asfalt|dolgu|TBM|metro|Marmaray|cami|fosil\w*|peynir|sulama|in[şs]aat|[şs]antiye"
                r"|makine\w*|makinal\w*|h[ıi]z[ıi]\w*|metre\b|metrek[üu]p"
-               r"|enkaz\w*|Altyap[ıi]\w*|üst\s+yap[ıi]\w*|karayol\w*|D-100|TOKİ|\bsel\b")
+               r"|Edirne\s+Sarayı|enkaz\w*|Altyap[ıi]\w*|üst\s+yap[ıi]\w*|karayol\w*|D-100|TOKİ|\bsel\b")
 # Mots exclus APRÈS kazı dans la phrase
 _KAZI_APRES = _KAZI_AVANT
 # "kazı" ancré en début de PHRASE + lookaheads immédiats après kazı
 # (indispensables pour les formes commençant par kazı : ORAN, meşhur, yapılan)
 _KAZI = (r"(?:^|(?<=[.\n])\s*)"
+         r"(?!(?:[\s\S]{0,2500}Edirne\s+Sarayı[\s\S]{0,800}(?:Osmanlı|Murat|1450)))"
          r"(?:(?!(?:" + _KAZI_AVANT + r"))[^\n.])*"
          r"\bKaz[ıi](?:lar\w*|s[ıi]n\w*)?\b"
          r"(?!\s+me[şs]hur)(?!\s+makine)(?!\s+ORAN)(?!\s+yap[ıi]lan)(?!\s+Seleksiyonu\b)(?![\s\S]{0,300}fosi\w*)"
@@ -197,7 +198,7 @@ _KAZI = (r"(?:^|(?<=[.\n])\s*)"
 
 REGEX_PRE = {
 'tr': (
-    r"(Sel[çc]uklu(?!\s*(?:Belediye\w*|Kaymakam\w*|[İi]l[çc]e\w*|M[üu]ze\w*|Sergi\w*"
+    r"(Sel[çc]uklu(?![^\n.]{0,180}(?:Değerler\s+Eğitimi|Sanat\s+(?:ve\s+)?Tasarım\s+Atölyesi|veli-çocuk|veli\s+çocuk))(?!\s*(?:Belediye\w*|Kaymakam\w*|[İi]l[çc]e\w*|M[üu]ze\w*|Sergi\w*"
     r"|Kongre\s+Merkez\w*|M[üu]ft[üu]l\w*|Atletizm\s+Pist\w*|Pist\w*|ba[şs]ta\s+olmak\s+üzere"
     r"|Gençlik\s+Merkez\w*|Halk\s+Eğitim|M[üu]d[üu]rl[üu]k|Garı|Gari\b|sakin\w*"
     r"|Çiçek\s+Bahçesi|Umut\s+Evi|Şube\w*|Kızılay|Sosyal\s+Tesis\w*|ve\s+Karatay\s+Belediye\w*"
@@ -211,21 +212,21 @@ REGEX_PRE = {
     r"|G[öo]kt[üu]rk(?:ler|li|Kitabeler\w*|Devlet\w*|dönem\w*|Kağan\w*|Yaz[ıi]t\w*|Abide\w*)"
     r"|O[ğg]uz\s+Ka[ğg]an(?!\s+(?:Usta|Köksal)\b)(?!\s+(?:\w+\s+){1,4}(?:Okul\w*|İlkokul\w*|Ortaokul\w*))"
     r"|O[ğg]uzlar(?!\s+Mahalle)|O[ğg]uzname"
-    r"|\bBeylik(?!düzü|ova)(?!\s+tabanca)(?!ten\s+cihan\s+devletine\b)(?!lerini\s+ve\s+akıncıları\b)\w*"
+    r"|\bBeylik(?!düzü|ova)(?!\s+tabanca)(?!ten\s+cihan\s+devletine\b)(?!lerini\s+ve\s+akıncıları\b)(?!lerini\s+temsil\s+ettiği\b)(?!ten\s*,\s*Devlete\b)\w*"
     r"|Mo[ğg]ol(?!istan)(?!ca\b)(?![^\n.]{0,40}(?:Mantı|yarış))\w*"
     r"|Karahanl[ıi]|Gazneli"
-    r"|Eyy[üu]bi(?!ye\b)(?!yeli\b)\w*(?!\s+(?:Sosyal\s+Tesis|Anadolu\s+İmam|Anadolu\s+Lise\w*|İlkokul|Ortaokul|Okul\w*|Havaliman\w*))"
+    r"|Eyy[üu]bi(?!ye\b)(?!yeli\b)\w*(?!\s+(?:Sosyal\s+Tesis|Mahalle\w*|Bulvar\w*|Kütüphan\w*|Anadolu\s+İmam|Anadolu\s+Lise\w*|İlkokul|Ortaokul|Okul\w*|Havaliman\w*))"
     r"(?![^\n.]{0,40}(?:çizgi\s+film|Tarzan))"
-    r"|Selahaddin\s+Eyy[üu]bi(?!\s+(?:Sosyal\s+Tesis|Anadolu\s+İmam|Anadolu\s+Lise\w*|İlkokul|Ortaokul|Okul\w*|Havaliman\w*))"
+    r"|Selahaddin\s+Eyy[üu]bi(?!\s+(?:Sosyal\s+Tesis|Mahalle\w*|Bulvar\w*|Kütüphan\w*|Anadolu\s+İmam|Anadolu\s+Lise\w*|İlkokul|Ortaokul|Okul\w*|Havaliman\w*))"
     r"(?![^\n.]{0,40}(?:çizgi\s+film|Tarzan))"
     r"|Karamano[ğg]lu(?!\s+Mehmetbey\s+[Üü]niversite)"
     r"|Germiyan(?!\s+(?:Sokağı|Sokak|Cadde|Bulvar|Mahalle)\w*)"
     r"|Dan[ıi]şmendl[ıi]"
     r"|Meng[üu][çc]eko[ğg]ullar[ıi]\w*"
     r"|Pe[çc]enek|K[ıi]p[çc]ak|[İi]lhanl[ıi]"
-    r"|\bArkeolog(?!\w*\s+işidir\b)(?!\w*\s*,\s*geoteknik\b)(?!\w*ındır\b)(?!\w*\s+tarafından\s+incelensin\b)(?!\w*\s+işte\s+az\s+önce\b)\w*|H[öo]y[üu][ğg]\w*|Sarn[ıi][çc]\w*"
-    r"|(?<!gastronomik bir )(?<!zengin )Mozaik\w*(?!\s+sanat\w*)(?![^\n.]{0,40}(?:atölye|ergoterapi|drama|hasır|örgü|ipek|dokuma|saf\s+sıvı|filografi|ahşap|oyma|iğne))"
-    r"|Alacah[öo]y[üu]k|[Çç]atalh[öo]y[üu]k(?!\s+Kadın\w*)|G[öo]beklitepe"
+    r"|\bArkeolog(?!lara\s+ve\s+sanat\s+tarihçiler\w*)(?!\w*\s+işidir\b)(?!\w*\s*,\s*geoteknik\b)(?!\w*ındır\b)(?!\w*\s+tarafından\s+incelensin\b)(?!\w*\s+işte\s+az\s+önce\b)\w*|H[öo]y[üu][ğg]\w*|Sarn[ıi][çc](?![\s\S]{0,220}(?:Süleymaniye|Mimar\s+Sinan))\w*"
+    r"|(?<!gastronomik bir )(?<!zengin )Mozaik(?![^\n.]{0,100}(?:boyanarak|boyama|süs\s+taşı|çalışma\w*|i[\x27’]?\s+herkes))\w*(?!\s+sanat\w*)(?![^\n.]{0,40}(?:atölye|ergoterapi|drama|hasır|örgü|ipek|dokuma|saf\s+sıvı|filografi|ahşap|oyma|iğne|el\s+işi|üç\s+boyutlu|görsel\w*|süs\s+taşı|boyanarak|hastane))"
+    r"|Alacah[öo]y[üu]k|[Çç]atalh[öo]y[üu]k(?!\s+Kadın\w*)|G[öo]beklitepe(?!\s+(?:Kodlama\s+Kit\w*|Kısa\s+Film\s+Festivali|Kültür\s+Sanat\s+Derne[kgğ]\w*))(?!\s*\x22?\s+temas)"
     r"|Antik\s+[Kk]ent\w*"
     r"|" + _KAZI +
     r"|Emir Timur|Timur Han|Timur'un|Tamerlan|Timur\s+Lenk"
@@ -236,10 +237,10 @@ REGEX_PRE = {
     r"|Tu[ğg]rul\s+Bey\w*|Sultan\s+Tu[ğg]rul"
     r"|Ertu[ğg]rul\s+(?:Gazi|Bey|Baba)\w*(?!\s+(?:Merkez\w*|Spor|Kulüp|Dernek\w*|Kadın\s+Destek))"
     r"(?![^\n.]{0,60}(?:Kadın\s+Destek|Aile\s+Eğitim\s+Merkez))"
-    r"|Melikşah(?!\s+(?:Mahalle\w*|Arslan\b))"
-    r"|Nizam[üu]lm[üu]lk|Malazgirt\b(?!\s+(?:Bulvar|Cadde|Sokak|Belediye\w*|İlçe\w*|ilçe\w*)\w*)(?!\s*(?:Özel\s+Eğitim\w*|Okul\w*))"
+    r"|Melikşah(?!\s+(?:Mahalle\w*|Arslan\b|İlkokul\w*|Ortaokul\w*|Lise\w*|Okul\w*))"
+    r"|Nizam[üu]lm[üu]lk|Malazgirt\b(?!\s+(?:Bulvar|Cadde|Sokak|Kongre\w*|Kültür\s+Merkez\w*|ovaların|ovaları|ovası|Belediye\w*|İlçe\w*|ilçe\w*)\w*)(?!\s*(?:Özel\s+Eğitim\w*|Okul\w*))"
     r"(?!\s*,)(?![^\n.]{0,40}(?:Aile\s+Destek\s+Merkez|ADEM|Küçük\s+Sanayi))"
-    r"|Ankara Sava[şs][ıi]|(?<!\d)1071(?!\d)"
+    r"|Ankara Sava[şs][ıi]|(?<!\d)1071(?!\d)(?!\s+Melikşah\s+İlkokul\w*)(?!\s+Malazgirt\s+Kongre\w*)"
     r"|Cengiz\s+Han|Chinggis\s+Han|Gengis\s+Khan"
     r"|Ayd[ıi]no[ğg]lu|Umur\s+Bey"
     r"|K[öo]se\s+Da[ğg]|Yass[ıi]çemen|Miryokefalon|Manzikert|Seljuq"
@@ -255,13 +256,13 @@ REGEX_PRE = {
     r"(?!\s*[/]?\s*(?:\w+\s+){0,5}(?:İlkokul|Ortaokul|Lise\w*|Okul\w*|Mesleki|\d+\.))"
     r"(?!/)"
     r"(?!['’](?:da|de|ya|ye)\b)"
-    r"(?![^\n.]{0,50}(?:Kooperat\w*|Çiçek\s+Bahçe|Millet\s+Bahçe|Müdür\w*|Kurs\w*|Başkan\w*|Kaymakam|Belediye|[İi]l[çc]e\w*|Okul\w*|Üniversite|Kızılay|Müftül\w*))"
+    r"(?![^\n.]{0,50}(?:Kooperat\w*|Sağlıklı\s+Hayat\s+Merkez\w*|Çiçek\s+Bahçe|Millet\s+Bahçe|Müdür\w*|Kurs\w*|Başkan\w*|Kaymakam|Belediye|[İi]l[çc]e\w*|Okul\w*|Üniversite|Kızılay|Müftül\w*))"
     r"|\bArtuklu(?:lar|lı|li)\b"
     r"|\bTroya\b(?!\s+(?:Kültür\s+Merkez\w*|Eğitim\w*|Kampüs\w*|Operas\w*|Uluslararası\w*|Satranç\w*|Turnuva\w*))"
-    r"(?![^\n.]{0,30}(?:Satranç|Turnuva|Yarış))"
+    r"(?!\s+etkinlikleri\b)(?![^\n.]{0,30}(?:Satranç|Turnuva|Yarış))"
     r"|\bKommagene\w*"
     r"|\bSide\b"
-    r"|\bSille\b(?!\s+(?:Baraj|Tabiat|Okul\w*))"
+    r"|\bSille\b(?!\s+(?:Baraj|Tabiat|Okul\w*))(?!\s*[\x27’]ye\s+gitmi[şs]li[ğg]imiz\b)"
     r"|\bHurri(?:ler\w*|ce)\b"
     r"|\bNeolitik(?=\s+(?:dönem|çağ))|\bPaleolitik(?=\s+(?:dönem|çağ))|\bKalkolitik(?=\s+(?:dönem|çağ))"
     r"|\bTunç\s+Çağ\w*|\bDemir\s+Çağ\w*"
@@ -272,9 +273,9 @@ REGEX_PRE = {
     r"|G[öo]kt[üu]rk\s+Kitabeler\w*"
     r"|Dan[ıi]şmend\s+Gaziler\w*|Melik\s+Dan[ıi]şmend"
     r"|Terken\s+Hatun"
-    r"|\b(?:Mevlana|Mevlâna)(?:lar|lı|li)?\b(?!\s+(?:Mahalle\w*|Cadde\w*|Bulvar\w*|Sokak\w*|Meydan\w*|Cami\w*|Çarşı\w*|Kütüphan\w*|Kültür\s+Merkez\w*|Eğitim\w*|Kampüs\w*|Kalkınma\s+Ajans\w*|Semt\s+Konağı|Konağı|Üniversite\w*|Okul\w*|Program\w*|İdris\b|Idris\b|Halit\b|adı\s+verilen\w*|Anadolu\s+Lise\w*))(?!\s*,\s*Mimar\s+Sinan\b)"
-    r"|\bMevlânâ(?:lar|lı|li)?\b(?!\s+(?:Mahalle\w*|Cadde\w*|Bulvar\w*|Sokak\w*|Meydan\w*|Cami\w*|Çarşı\w*|Kütüphan\w*|Kültür\s+Merkez\w*|Eğitim\w*|Kampüs\w*|Kalkınma\s+Ajans\w*|Semt\s+Konağı|Konağı|Üniversite\w*|Okul\w*|Program\w*|İdris\b|Idris\b|Halit\b|adı\s+verilen\w*|Anadolu\s+Lise\w*))(?!\s*,\s*Mimar\s+Sinan\b)"
-    r"|\bHacı\s*Bektaş\b(?!\s*(?:oğlu|ilçe\w*|İlçe\w*)|\s+(?:Mahalle\w*|Cadde\w*|Bulvar\w*|Sokak\w*|Meydan\w*|Cami\w*|Çarşı\w*|Kütüphan\w*|Kültür\s+Merkez\w*|Eğitim\w*|Kampüs\w*|Üniversite\w*|Okul\w*|Veli\s+Üniversite\w*))"
+    r"|\b(?:Mevlana|Mevlâna)(?:lar|lı|li|ların|nın|ni|nin)?\b(?!\s+(?:Mahalle\w*|Cadde\w*|Bulvar\w*|Sokak\w*|Meydan\w*|Cami\w*|Çarşı\w*|Kütüphan\w*|Kültür\s+Merkez\w*|Kültürev\w*|Eğitim\w*|Kampüs\w*|Kalkınma\s+Ajans\w*|Semt\s+Konağı|Konağı|Üniversite\w*|Okul\w*|Program\w*|İdris\b|Idris\b|Halit\b|adı\s+verilen\w*|Anadolu\s+Lise\w*))(?!\s*,\s*Mimar\s+Sinan\b)(?!\s+diyar\w*)(?![^\n.]{0,180}Kültürev\w*)"
+    r"|\bMevlânâ(?:lar|lı|li|ların|nın|ni|nin)?\b(?!\s+(?:Mahalle\w*|Cadde\w*|Bulvar\w*|Sokak\w*|Meydan\w*|Cami\w*|Çarşı\w*|Kütüphan\w*|Kültür\s+Merkez\w*|Kültürev\w*|Eğitim\w*|Kampüs\w*|Kalkınma\s+Ajans\w*|Semt\s+Konağı|Konağı|Üniversite\w*|Okul\w*|Program\w*|İdris\b|Idris\b|Halit\b|adı\s+verilen\w*|Anadolu\s+Lise\w*))(?!\s*,\s*Mimar\s+Sinan\b)(?!\s+diyar\w*)(?![^\n.]{0,180}Kültürev\w*)"
+    r"|\bHacı\s*Bektaş(?:lar|lı|li|ların|nın|ni|nin)?\b(?!\s*(?:oğlu|ilçe\w*|İlçe\w*)|\s+(?:Mahalle\w*|Cadde\w*|Bulvar\w*|Sokak\w*|Meydan\w*|Cami\w*|Çarşı\w*|Kütüphan\w*|Kültür\s+Merkez\w*|Kültürev\w*|Eğitim\w*|Kampüs\w*|Üniversite\w*|Okul\w*|Veli\s+Üniversite\w*))"
     r"|\bHierapolis\b"
     r"|\bAspendos\b(?=[^\n.]{0,140}(?:Antik|Tiyatro|Opera|Bale))"
     r"|\bHarran\b(?!\s+(?:Üniversite\w*|Belediye\w*|GAP\b|Teknoloji\w*))(?=[^\n.]{0,180}(?:UNESCO|tarihi|kadim|antik|ören|bilim\s+merkezi|İlk\s+Üniversite|arkeo|kazı))"
@@ -284,6 +285,14 @@ REGEX_PRE = {
     r"|\bAkdamar\b(?=[^\n.]{0,140}Kilise)"
     r"|\bSangarios\b"
     r"|Doğu\s+Roma\s+İmparatoru[^.\n]{0,120}Ayasofya|Justinianus[^.\n]{0,120}Ayasofya"
+    r"|\bAlahan\s+Manastır\w*"
+    r"|\bDeyrulzafaran\s+Manastır\w*"
+    r"|\bErken\s+Hristiyanlık\s+dönem\w*"
+    r"|\b916\s+yıl\s+kilise\b"
+    r"|\bDiyarbakır\s+Surları\b"
+    r"|\bSualtı\s+Kültür\s+Mirası\b(?=[\s\S]{0,500}(?:batık|amfora|gemi))"
+    r"|\bantik\s+dönem\w*(?=[^\n.]{0,180}(?:kalıntı|sit|kaz[ıi]|taş\s+ocağı|çiftlik|kültür\s+varlığı))"
+    r"|\bRoma\s+dönem\w*(?=[^\n.]{0,200}(?:hamam|kale|kilise|manastır|antik|arkeolog|kaz[ıi]|şehir))"
     r")"
 ),
     'fr': (
@@ -308,29 +317,71 @@ REGEX_PRE = {
 
 
 # --- OTTOMAN
+SULTANS_CTX_TR_OTTO = (
+    r"(?<!\w)" + SULTANS_CTX_TR + r"(?![^\n.]{0,140}(?:Köpr\w*|Havaliman\w*|Hastane\w*|Meydan\w*|Üniversite\w*|İlkokul\w*|Ortaokul\w*|Lise\w*|Okul\w*|Platform\w*|Köşger|Kıran))"
+)
+SULTANS_CTX_EN_OTTO = (
+    r"(?<!\w)" + SULTANS_CTX_EN + r"(?![^\n.]{0,140}(?:Bridge|University|School|Hospital|Airport|Platform|Square))"
+)
+
+OTTO_V16_ADDS = (
+        r"|\b(?:Osman\s+Gazi(?=\s+olmak\s+üzere)|Osman\s+Gazi[\'’]in\s+temelini\b|"
+        r"Vahdettin\s+Köşkü\w*(?![\s\S]{0,350}(?:15\s+Temmuz|FETÖ|darbe\s+(?:girişimi|teşebbüsü)))|Vahdeddin\s+Köşkü\w*(?![\s\S]{0,350}(?:15\s+Temmuz|FETÖ|darbe\s+(?:girişimi|teşebbüsü)))|"
+        r"Çanakkale\s+(?:Deniz\s+Zafer\w*|Zafer\w*|Kara\s+Muharebe\w*|Kara\s+Sava[şs]\w*|Destan\w*|şehitlik\w*)(?![^\n.]{0,120}(?:15\s+Temmuz|FETÖ|darbe\s+(?:girişimi|teşebbüsü)))|"
+        r"Preveze\s+Deniz\s+(?:Zafer\w*|Sava[şs]\w*)|Preveze[\'’]ye\b|"
+        r"Sarıkamış\s+felaket\w*|Barbaros\s+Hayrettinlerin\b|"
+        r"Barbaroslara\b(?=[^\n.]{0,120}(?:tarih|deniz|Akdeniz|destan))|"
+        r"Yeniçeri\w*(?=[^\n.]{0,120}(?:Mehter|kıyafet|börk|16\s+Türk|biliyoruz|tanırız))(?![\s\S]{0,350}(?:15\s+Temmuz|FETÖ|darbe\s+(?:girişimi|teşebbüsü)))|"
+        r"Mehter[^\n.]{0,200}\bYeniçeri\w*(?![\s\S]{0,350}(?:15\s+Temmuz|FETÖ|darbe\s+(?:girişimi|teşebbüsü)))|Fatih\s+Cami\w*(?![\s\S]{0,350}(?:15\s+Temmuz|FETÖ|darbe\s+(?:girişimi|teşebbüsü)))|"
+        r"Eyüp\s+Sultan(?=\s+(?:Cami\w*|Mezarl[ıi](?:k|ğ)\w*|Hazretleri))|"
+        r"Sultan\s+Ahmet\s+(?:Cami\w*|Türbe\w*|Külliye\w*|Saray\w*)(?![\s\S]{0,350}(?:15\s+Temmuz|FETÖ|darbe\s+(?:girişimi|teşebbüsü)))|"
+        r"Yavuz\s+(?:Sultan\s+)?Selim\s+Cami\w*(?![\s\S]{0,350}(?:15\s+Temmuz|FETÖ|darbe\s+(?:girişimi|teşebbüsü)))|"
+        r"Mimar\s+Sinan(?:ı|['’](?:ın|in|nin|nın|ı|i|a|e|den|de|ten))\b(?=[^\n.]{0,160}(?:Cezeri|Harizm|İbni\s+Sina|Ali\s+Kuşçu|Hezarfen|Katip\s+Çelebi))|"
+        r"İstanbul['’]un\s+feth\w*(?=[^\n.]{0,180}(?:Malazgirt|Çanakkale|Mill[îi]\s+Mücadele|Milli\s+Mücadele))|"
+        r"Devlet-i\s+Osmaniye\w*|Köprülüler\b(?=[^\n.]{0,160}(?:basım|eser|kitap|tarih|Osman|Devlet|Cami|Saray|vezir|sadrazam))|Cihad\s+Emr-i\s+Haktır|"
+        r"Selimiye\s+Cami\w*|Edirne\s+Selimiye\b|"
+        r"Süleymaniye\s+Cami\w*|Süleymaniye[\'’](?:yi|lere)\b|Süleymaniyelere\b|"
+        r"Sultanahmet(?=\s+(?:Cami\w*|Meydan\w*))(?![^\n.]{0,80}Cami\w*\s+(?:veya|ve)\s+diğer\s+camileri)|"
+        r"Dolmabah[çc]e\s+Saray[ıi]\w*(?![^\n.]{0,100}(?:Filyos|Osman\s+Gazi|Yüzer|platform))|"
+        r"Çırağan\s+Saray[ıi]\w*|Beylerbeyi\s+Saray[ıi]\w*(?![\s\S]{0,350}(?:15\s+Temmuz|FETÖ|darbe\s+(?:girişimi|teşebbüsü)))|Vaniköy\s+Cami\w*|"
+        r"Rami\s+(?:Kışlası|Kütüphanesi)\w*(?![\s\S]{0,350}(?:15\s+Temmuz|FETÖ|darbe\s+(?:girişimi|teşebbüsü)))|Kurşunlu\s+Cami\w*|Mercan\s+Yeni\s+Cami\w*|"
+        r"Zağanos\s+Paşa\s+Cami\w*|Valide\s+Sultan\s+Cami\w*|Piyale\s+Paşa\s+Cami\w*|"
+        r"İsfendiyar\s+Bey\s+Cami\w*|Taşkın\s+Paşa\s+Cami\w*|Gazi\s+Hüsrev\s+Bey\s+Cami\w*(?![\s\S]{0,350}(?:15\s+Temmuz|FETÖ|darbe\s+(?:girişimi|teşebbüsü)))|"
+        r"Murat\s+Paşa\s+Cami\w*(?![\s\S]{0,350}(?:15\s+Temmuz|FETÖ|darbe\s+(?:girişimi|teşebbüsü)))|Sultan\s+Fatih\w*(?!\s+(?:Ortaokul|İlkokul|Lise|Üniversite|Hastane|Köprü))(?![^\n.]{0,80}rüyasını)|"
+        r"Murat\s+Hüdavendigar\w*|4\.\s+Murat(?:[\'’]\w+)?\b|"
+        r"Söğüt[\'’](?:te|da)\s+Osman\s+Bey\w*|"
+        r"Sultan\s+(?:2\.\s+)?Abd[üu]lhamit(?:[\'’]\w+)?\b|Abd[üu]lhamit\s+Han\b(?!\s+Sondaj)|"
+        r"Fatih[\'’](?:in|nin|nın|i|a|e|den|de|ten)\b(?=[^\n.]{0,120}(?:\bemanet\w*|\basker\w*|\bİstanbul[\'’]un\b|\bSina\b|\bBağdat\b|\bMalazgirt\b|\bArtvin\b|\bTrabzon\b|\bfeth\w*|\bsurlar\b))(?![^\n.]{0,120}(?:sondaj|gemi|gemimiz|gemisine|sismik|İstanbul[\'’]un\s+fethinde\s+olduğu\s+gibi))|"
+        r"Yavuz[\'’](?:in|nin|nın|i|a|e|den|de|ten)\b(?=[^\n.]{0,120}(?:\bemanet\w*|\basker\w*|\bİstanbul[\'’]un\b|\bSina\b|\bBağdat\b|\bMalazgirt\b|\bArtvin\b|\bTrabzon\b|\bfeth\w*|\bsurlar\b))(?![^\n.]{0,120}(?:sondaj|gemi|gemimiz|gemisine|sismik))|"
+        r"Kanuni[\'’](?:in|nin|nın|i|a|e|den|de|ten)\b(?![^\n.]{0,120}(?:sondaj|gemi|gemimiz|gemisine|sismik))|"
+        r"Ayasofya\b(?=[^\n.]{0,180}(?:Cami\w*|ibadete\s+açıl|müzeye\s+çevril|camiye\s+çevril|Danıştay|müderris|Ali\s+Kuşçu))(?![\s\S]{0,350}(?:15\s+Temmuz|FETÖ|darbe\s+(?:girişimi|teşebbüsü)))"
+        r")"
+)
+
+
 REGEX_OTTO = {
     'tr': (
-        r"(Osmanl[ıi]|Osman Gazi|Orhan Gazi"
-        r"|Fatih Sultan Mehmet(?!\s*K[öo]pr[üu])"           # PAS le pont
-        r"|Yavuz (?:Sultan )?Selim(?!\s*K[öo]pr[üu])"       # PAS le pont
+        r"(Osmanl[ıi](?!\s+tokad\w*)(?!\s+İmparatorlu[ğg]u\'?nu\s+yeni[dn]\w*)|Osman Gazi(?!\s*K[öo]pr[üu])(?![^\n.]{0,140}(?:Köpr\w*|Yüzer\s+Üretim\s+Platformu|Yüzer\s+platformu|Platform\w*|platform\w*|mürettebat|liman|Liman|Karadeniz|Sakarya|Gaz|gaz|yüzen|enerji|fabrika|personel|istemezük|Filyos|Zonguldak|görev\s+yeri|uğurlan|uğurlama))|Orhan Gazi"
+        r"|Fatih Sultan Mehmet(?!\s*K[öo]pr[üu])(?![^\n.]{0,140}(?:Köpr\w*|Havaliman\w*|Hastane\w*|Meydan\w*|Üniversite\w*|İlkokul\w*|Ortaokul\w*|Lise\w*|Okul\w*|Platform\w*))"           # PAS le pont
+        r"|Yavuz (?:Sultan )?Selim(?!\s*K[öo]pr[üu])(?![^\n.]{0,140}(?:Köpr\w*|Havaliman\w*|Hastane\w*|Meydan\w*|Köşger|Kıran|Üniversite\w*|Okul\w*|Platform\w*|sondaj|gemi|sismik))"       # PAS le pont
         r"|Kanuni Sultan S[üu]leyman|Kanunî"
         r"|Yıldırım Bayez[ıi]t|[Çç]elebi Mehmed"
         r"|Beyaz[ıi]t Camii|II\.?\s*Beyaz[ıi]t"
-        r"|Abd[üu]lhamid(?! Dibeybe)(?! Han Sondaj)"         # PAS le PM libyen / le navire
-        r"|Abdulhamid(?! Dibeybe)(?! Han Sondaj)"
+        r"|Abd[üu]lhamid(?!\s+(?:Muhammed\s+)?(?:el-)?Dibeybe\b)(?!\s+Han\s+Sondaj\b)(?!\s+(?:Gül|Bilgen)\b)"         # PAS le PM libyen / le navire
+        r"|Abdulhamid(?!\s+(?:Muhammed\s+)?(?:el-)?Dibeybe\b)(?!\s+Han\s+Sondaj\b)(?!\s+(?:Gül|Bilgen)\b)"
         r"|Abd[üu]lmecid(?! Tebbun)|Abdulmecid(?! Tebbun)"   # PAS le président algérien
-        r"|Abd[üu]laziz"
+        r"|(?<!bin )(?<!Prens )(?<!Dr. )(?<!Kral )Abd[üu]laziz(?!\s+(?:bin|Al\s+Saud|el-Suud|El\s+Suud|Kamilov|Sager|Alageel|Al-Khulaifi|Dino|Salman|Selman|Uluslararası|Bakan|Aydın)\b)"
         r"|Vahdettin(?!\s+(?-i:[A-ZÇĞİÖŞÜ])\w*)"           # PAS "Vahdettin Özkan" (prénom)
         r"|Vahdeddin(?!\s+(?-i:[A-ZÇĞİÖŞÜ])\w*)"
         r"|Mehmed Reşad"
         r"|[Çç]anakkale Sava[şs]lar(?![ıi]?\s+Gelibolu)[ıi]?"   # 1915 ; PAS l'institution "Alan Başkanlığı"
         r"|Preveze\s+Deniz\s+Zaferi\w*"                       # bataille de Prévéza, 1538
         r"|Barbaros\s+Hayreddin"                                # Kaptan-ı Derya Barberousse
-        r"|İstanbul'un (?:fethi|kuşatma\w*)|(?<!\d)1453(?!\d)"
+        r"|İstanbul['’]un\s+(?:fethi\w*|kuşatma\w*)(?![^\n.]{0,120}(?:zulüm|r[öo]van[şs]|15\s+Temmuz|darbe|FETÖ|olduğu\s+gibi))|(?<!Zulüm )(?<!gönüllerin fethi )(?<![\w])1453(?![\w])(?!\s*['’]te\s+ba[şs]lad[ıi]\w*)(?!\s*['’](?:tün|ün|un|ın|in)\s+r[öo]van[şs][ıi]\w*)"
         r"|Topkap[ıi]\s+Saray[ıi]?\w*"                          # palais ottoman
         r"|Sar[ıi]kam[ıi][şs]\s+(?:[Şş]ehit\w*|Harek\w*)"       # v10 : campagne de Sarıkamış (1914-15) et ses commémorations ; PAS la ville/route
-        r"|dev[şs]irme|mimar sinan|K[öo]pr[üu]l[üu]"
-        r"|" + SULTANS_CTX_TR + ")"
+        r"|dev[şs]irme(?=\s+(?:sistem\w*|usul\w*|ocağı|asker\w*|çocuk\w*|kanun\w*|yöntem\w*|toplama\w*))|(?<!\w)mimar\s+sinan(?!\w)(?!\s+(?:Üniversite|Hastane|Merkez|Okul|Kültür|Sanat|Mimarlık|Ofis|Şirket|Organize\s+Sanayi|Kongre\s+Merkezi|Köprüsü|Mahalle|Kavşağı))(?![^\n.]{0,100}(?:Gülabibey|Karakeçili|Milönü|Bahabey|Mevlana\s+mahalle|Ferhatpaşa|Kayışdağı|İnönü|İçerenköy|Çamaşırcı|Mustafa Kemal|Aşık Veysel|Yeni Çamlıca))|(?<!\w)K[öo]pr[üu]l[üu](?!\w)(?=\s+(?:Mehmed|Mehmet|Ahmed|Ahmet|Ali|Muslih|Faz[ıi]l|S[üu]leyman|Saleh|Salih|[Öo]mer|H[üu]seyin|Paşa|Vezir|Sadrazam|Cami\w*|Külliye\w*|Saray\w*|Çeşme\w*|Hamam\w*|Medrese\w*|Türbe\w*|aile\w*|hanedan\w*|dönemi\w*|devri\w*)\b)"
+        r"|" + SULTANS_CTX_TR_OTTO + OTTO_V16_ADDS + ")"
     ),
     'fr': (
         r"(ottoman\w*|osmanli\w*|janissaire\w*"
@@ -339,16 +390,16 @@ REGEX_OTTO = {
         r"|abd[üu]lmecid|mahmoud ii|vahdettin"
         r"|" + SULTANS_CTX_FR + ")"
         r"|k[öo]pr[üu]l[üu]|devşirme|mimar sinan"
-        r"|conquête (?:de )?constantinople|(?<!\d)1453(?!\d)"
+        r"|conquête (?:de )?constantinople|(?<![\w])1453(?![\w])"
     ),
     'en': (
         r"(ottoman\w*|janissar\w*|suleiman the magnificent|suleyman the lawgiver"
         r"|sultan suleiman|mehmed the conqueror|mehmed ii|bayezid|beyazit"
-        r"|bajazet|selim the grim|yavuz|abdulhamid|abdul hamid|abd[üu]lmecid"
+        r"|bajazet|selim the grim|yavuz(?!\s+Sultan\s+Selim\s+Bridge)|abdulhamid|abdul hamid|abd[üu]lmecid"
         r"|abdulmecid|abdulaziz|vahdettin"
-        r"|" + SULTANS_CTX_EN + ")"
+        r"|" + SULTANS_CTX_EN_OTTO + ")"
         r"|conquest of (?:constantinople|istanbul)|fall of constantinople"
-        r"|devshirme|mimar sinan|koprulu|(?<!\d)1453(?!\d)"
+        r"|devshirme|mimar sinan|koprulu|(?<![\w])1453(?![\w])"
     ),
 }
 
