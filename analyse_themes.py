@@ -468,7 +468,7 @@ OTTO_V24_ADDS = (
 
 REGEX_OTTO = {
     'tr': (
-        r"((?<!Nurullah\s)(?<!aktaran\s)Osmanl[ıi](?!['’](?:in|ın|nın)\s+kendi\s+stadı)(?!\s+tokad\w*)(?!\s+tokatına\b)(?!\s+İmparatorlu[ğg]u\'?nu\s+yeni[dn]\w*)(?!cılık\b)(?!\s*,\s*şunları\b)(?!\s+(?:Aile\s+Yaşam\s+Merkez|macun|Park|köy))|Osman Gazi(?!\s*K[öo]pr[üu])(?![^\n.]{0,140}(?:Köpr\w*|Yüzer\s+Üretim\s+Platformu|Yüzer\s+platformu|Platform\w*|platform\w*|mürettebat|liman|Liman|Karadeniz|Sakarya|Gaz|gaz|yüzen|enerji|fabrika|personel|istemezük|Filyos|Zonguldak|görev\s+yeri|uğurlan|uğurlama))|Orhan Gazi\b(?!\s+K[öo]pr[üu])(?!\s+Camis\w*\s+önünde)(?!\s+türbeleri['’]?\w*\s+yanındaki)"
+        r"((?<!Nurullah\s)(?<!aktaran\s)Osmanl[ıi](?!\s+tuğrası\s+bulunan\s+tablo\w*[^.]{0,120}hediye)(?!['’](?:in|ın|nın)\s+kendi\s+stadı)(?!\s+tokad\w*)(?!\s+tokatına\b)(?!\s+İmparatorlu[ğg]u\'?nu\s+yeni[dn]\w*)(?!cılık\b)(?!\s*,\s*şunları\b)(?!\s+(?:Aile\s+Yaşam\s+Merkez|macun|Park|köy))|Osman Gazi(?!\s*K[öo]pr[üu])(?![^\n.]{0,140}(?:Köpr\w*|Yüzer\s+Üretim\s+Platformu|Yüzer\s+platformu|Platform\w*|platform\w*|mürettebat|liman|Liman|Karadeniz|Sakarya|Gaz|gaz|yüzen|enerji|fabrika|personel|istemezük|Filyos|Zonguldak|görev\s+yeri|uğurlan|uğurlama))|Orhan Gazi\b(?!\s+K[öo]pr[üu])(?!\s+Camis\w*\s+önünde)(?!\s+türbeleri['’]?\w*\s+yanındaki)"
         r"|Fatih Sultan Mehmet(?!\s*K[öo]pr[üu])(?![^\n.]{0,140}(?:Köpr\w*|Havaliman\w*|Hastane\w*|Meydan\w*|Üniversite\w*|İlkokul\w*|Ortaokul\w*|Lise\w*|Okul\w*|Platform\w*|Gençlik\s+Kamp\w*))(?![^\n.]{0,160}(?:Meydan\w*|heykel\w*)[^\n.]{0,240}(?:sergi\w*|fotoğraf\w*|15\s+Temmuz|FETÖ|darbe))"           # PAS le pont
         r"|Yavuz (?:Sultan )?Selim(?!\s+(?:Kapancı|Karabayır|Turgut|Özdin)\b)(?!\s+Akkoç\b)(?!\s*K[öo]pr[üu])(?![^\n.]{0,140}(?:Köpr\w*|Havaliman\w*|Hastane\w*|Meydan\w*|Köşger|Kıran|Üniversite\w*|Okul\w*|Platform\w*|sondaj|gemi|sismik))(?![^\n.]{0,240}(?:Otoyol|otoyol|trafiğe|kapatıl\w*))(?![^\n.]{0,200}(?:Çocuk-Cami|Buluşma|buluşma))"       # PAS le pont
         r"|Kanuni Sultan S[üu]leyman(?!\s+(?:Anadolu\s+)?(?:Lise\w*|Ortaokul\w*|İlkokul\w*|Üniversite\w*|Hastane\w*|Kültür\s+Merkez\w*))|Kanunî"
@@ -597,7 +597,7 @@ _VENUE_MODERN_FULL = re.compile(
     r'|Ayasofya)',
     re.IGNORECASE,
 )
-_VENUE_HISTORICAL_CTX = re.compile(r'tarihî\s+kışla|kültürel\s+miras|19\.\s*yüzyıl|medrese|Farsça|tarihî\s+ve\s+kültürel\s+önem|vakıf\s+eser|mahya|At\s+Rampas|padişah|tebdili\s+kıyafet|Adalet\s+Kulesi|tarihî\s+Darphane|resim\s+müzesi|restorasyon\s+sonrası|eski\s+müdire|Karahisari|el\s+yazması|minyatür|Topkap[ıi]\s+Saray\w*\s+Saat\s+Müze|Topkap[ıi]\s+Saray\w*\s+Darphane-i\s+Amire', re.IGNORECASE)
+_VENUE_HISTORICAL_CTX = re.compile(r'tarihî\s+kışla|kültürel\s+miras|19\.\s*yüzyıl|medrese|Farsça|tarihî\s+ve\s+kültürel\s+önem|vakıf\s+eser|mahya|At\s+Rampas|padişah|tebdili\s+kıyafet|Adalet\s+Kulesi|tarihî\s+Darphane|resim\s+müzesi|restorasyon\s+sonrası|eski\s+müdire|Karahisari|el\s+yazması|minyatür|Topkap[ıi]\s+Saray\w*\s+Saat\s+Müze|Topkap[ıi]\s+Saray\w*\s+Darphane-i\s+Amire|ziyaretçi\s+kabul|yeniden\s+ziyarete|tarihi\s+kasırlar|müzecilik\s+kriterleri|Kurşunlu[\s\S]{0,300}Nevşehir[\s\S]{0,300}(?:turizme\s+kazand|restorasyon)', re.IGNORECASE)
 _VENUE_MODERN_CTX = re.compile(
     r'görüş|kabul|yemek|kahvaltı|toplantı|zirve|konferans|müzakere|'
     r'canlı\s+bağlantı|video|helikopter|karşıl|ağırlad|misafir|hediye|takdim|'
