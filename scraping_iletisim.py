@@ -128,6 +128,7 @@ except ImportError:
 BASE = "https://www.iletisim.gov.tr"
 OUT_DIR = os.path.dirname(os.path.abspath(__file__))
 URLS_FILE = os.path.join(OUT_DIR, "article_urls.txt")
+WAYBACK_URLS_FILE = os.path.join(OUT_DIR, "article_urls_wayback.txt")
 DATA_FILE = os.path.join(OUT_DIR, "articles.jsonl")
 TXT_FILE = os.path.join(OUT_DIR, "iletisim_gov_tr_articles.txt")
 CSV_FILE = os.path.join(OUT_DIR, "iletisim_gov_tr_articles.csv")
@@ -875,6 +876,85 @@ def phase_write_txt():
     size = os.path.getsize(TXT_FILE)
     print(f"[txt] {len(recs)} articles -> {TXT_FILE} ({size/1e6:.1f} MB)", flush=True)
 
+# ------------------------------------------------- Wayback Machine (trous)
+def canonical_url(u):
+    """Normalise une URL d'article pour dedoublonner entre sources.
+
+    La Wayback Machine restitue des variantes (http vs https, avec/sans
+    'www.', slash final) du meme article : on ramene tout a la forme
+    https://www.iletisim.gov.tr/<chemin> utilisee par le site lui-meme,
+    sinon phase_scrape ne reconnaitrait pas les articles deja collectes.
+    """
+    u = str(u).strip().split("#")[0]
+    u = re.sub(r"^http://", "https://", u)
+    u = re.sub(r"^https?://iletisim\.gov\.tr", "https://www.iletisim.gov.tr", u)
+    return u.rstrip("/")
+
+def discover_urls_wayback():
+    """Enumere les URL d'articles connues de la Wayback Machine (CDX API).
+
+    POURQUOI : les listings pagines du site ont un "trou" — une bande
+    d'offsets (ex. haberler P1000..P10999) renvoie des pages sans article,
+    alors que les pages d'article elles-memes existent toujours (verifie :
+    HTTP 200 avec date). Consequence : la periode ~11/2022..01/2024 est
+    absente des listings, donc invisible pour phase_discover. La Wayback
+    Machine a en revanche archive ces URL : la CDX API les restitue.
+
+    Pour chaque rubrique, on interroge :
+        web.archive.org/cdx/search/cdx?url=iletisim.gov.tr<rubs>/detay/&
+        matchType=prefix&collapse=urlkey&fl=original
+    avec reessais (l'archive renvoie souvent des 503 transitoires).
+
+    Retourne un set d'URL canonisees ; ecrit aussi article_urls_wayback.txt.
+    """
+    urls = set()
+    for section in SECTIONS:
+        api = (f"https://web.archive.org/cdx/search/cdx"
+               f"?url=iletisim.gov.tr{section}/detay/&matchType=prefix"
+               f"&collapse=urlkey&fl=original&limit=200000")
+        got = None
+        for attempt in range(5):
+            try:
+                r = session().get(api, timeout=120)
+                if r.status_code == 200:
+                    got = r.text
+                    break
+            except requests.RequestException:
+                pass
+            time.sleep(5 * (attempt + 1))     # 503 transitoires frequents
+        if got is None:
+            print(f"[wayback] ECHEC CDX pour {section} (relancez le mode)",
+                  flush=True)
+            continue
+        n0 = len(urls)
+        for line in got.splitlines():
+            u = canonical_url(line)
+            if (u.startswith("https://www.iletisim.gov.tr") and "/detay/" in u):
+                urls.add(u)
+        print(f"[wayback] {section} : {len(urls) - n0} urls", flush=True)
+    with open(WAYBACK_URLS_FILE, "w", encoding="utf-8") as f:
+        f.write("\n".join(sorted(urls)))
+    print(f"[wayback] TOTAL {len(urls)} urls -> {WAYBACK_URLS_FILE}", flush=True)
+    return urls
+
+def phase_wayback():
+    """Mode 'wayback' : comble les trous des listings via la Wayback Machine.
+
+    1. enumere les URL connues de l'archive (discover_urls_wayback) ;
+    2. les passe a phase_scrape TELLES QUELLES : la reprise sur incident
+       fait que seules les URL absentes d'articles.jsonl sont telechargees
+       (les articles deja collectes sont sautes en quelques secondes) ;
+    3. le corpus CSV est ensuite regenere.
+    """
+    if os.path.exists(WAYBACK_URLS_FILE) and os.path.getsize(WAYBACK_URLS_FILE) > 0:
+        urls = {canonical_url(u) for u in
+                open(WAYBACK_URLS_FILE, encoding="utf-8").read().split()}
+        print(f"[wayback] {len(urls)} urls lues de {WAYBACK_URLS_FILE}", flush=True)
+    else:
+        urls = discover_urls_wayback()
+    phase_scrape(urls)
+    phase_write_csv()
+
 def phase_doctor():
     """Diagnostic : teste chaque brique du pipeline et affiche ou ca casse.
 
@@ -935,6 +1015,9 @@ def main():
       pdftxt   : extraction texte des PDFs deja telecharges, avec OCR
                  automatique de secours pour les documents scannes
       doctor   : diagnostic (reseau, librairies, fichiers de travail)
+      wayback  : comble les trous des listings (periode ~11/2022..01/2024)
+                 en recuperant les URL d'articles archivees par la Wayback
+                 Machine puis en les telechargeant sur le site en direct
     """
     mode = sys.argv[1] if len(sys.argv) > 1 else "all"
     urls = set()
@@ -953,6 +1036,8 @@ def main():
         phase_pdfs()
     if mode in ("all", "pdftxt"):
         phase_pdf_txt()
+    if mode == "wayback":
+        phase_wayback()
     if mode == "doctor":
         phase_doctor()
 
