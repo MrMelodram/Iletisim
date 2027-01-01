@@ -509,6 +509,21 @@ OTTO_V27_ADDS = (
 )
 
 
+OTTO_V28_ADDS = (
+    r"|\bKırşehir\b(?=[\s\S]{0,200}150\s+yıllık[\s\S]{0,200}değirmen)"
+    r"|\bPir\s+Ali\s+Baba\b(?=[\s\S]{0,300}(?:1500|Erzurum|Hatim))|\b1001\s+Hatim\b|\bBinbir\s+Hatim\b"
+    r"|\bKahraman\s+Sağra\s+Konağı\b(?=[\s\S]{0,300}(?:Fındık|müze|restor))"
+    r"|\b1838\s+yılına\s+ait\s+zil\b"
+    r"|\bÇanakkale['’]de\s+olduğu\s+gibi\b(?=[\s\S]{0,200}Malazgirt)"
+    r"|\bGüpgüpoğlu\s+Konağı\b(?=[\s\S]{0,500}(?:Etnografya|restor))"
+    r"|\bÇanakkale\s+seramiği\b(?=[\s\S]{0,300}(?:İznik\s+çinisi|kazaziye|kemençe))"
+    r"|\bOsmanlı\s+macunu\b(?=[\s\S]{0,300}Çanakkale\s+Türküsü)"
+    r"|\bÇanakkale\s+Şehitlerine\b(?=[\s\S]{0,300}Bandırma\s+Vapuru)"
+    r"|\bÇanakkale\s+Köprüsü\b(?=[\s\S]{0,200}Ayasofya['’]sıyla)"
+    r"|\bÇanakkale['’](?:nin|nın)\s+tarihi,\s+turistik\s+ve\s+doğal\s+güzelliklerini\b"
+)
+
+
 REGEX_OTTO = {
     'tr': (
         r"((?<!Nurullah\s)(?<!aktaran\s)Osmanl[ıi](?!\s+tuğrası\s+bulunan\s+tablo\w*[^.]{0,120}hediye)(?!['’](?:in|ın|nın)\s+kendi\s+stadı)(?!\s+tokad\w*)(?!\s+tokatına\b)(?!\s+İmparatorlu[ğg]u\'?nu\s+yeni[dn]\w*)(?!cılık\b)(?!\s*,\s*şunları\b)(?!\s+(?:Aile\s+Yaşam\s+Merkez|macun|Park|köy))|Osman Gazi(?!\s*K[öo]pr[üu])(?![^\n.]{0,140}(?:Köpr\w*|Yüzer\s+Üretim\s+Platformu|Yüzer\s+platformu|Platform\w*|platform\w*|mürettebat|liman|Liman|Karadeniz|Sakarya|Gaz|gaz|yüzen|enerji|fabrika|personel|istemezük|Filyos|Zonguldak|görev\s+yeri|uğurlan|uğurlama))|Orhan Gazi\b(?!\s+K[öo]pr[üu])(?!\s+Camis\w*\s+önünde)(?!\s+türbeleri['’]?\w*\s+yanındaki)"
@@ -531,7 +546,7 @@ REGEX_OTTO = {
         r"|Topkap[ıi]\s+Saray[ıi]?\w*(?![\s\S]{0,200}(?:en\s+çok\s+ziyaret\s+edilen|üçüncü\s+müze))"                          # palais ottoman
         r"|Sar[ıi]kam[ıi][şs]\s+(?:[Şş]ehit\w*|Harek\w*)"       # v10 : campagne de Sarıkamış (1914-15) et ses commémorations ; PAS la ville/route
         r"|dev[şs]irme(?=\s+(?:sistem\w*|usul\w*|ocağı|asker\w*|çocuk\w*|kanun\w*|yöntem\w*|toplama\w*))|(?<!\w)mimar\s+sinan(?!\w)(?!\s+(?:Üniversite|Hastane|Merkez|Okul|Ortaokul|İlkokul|Lise|Mesleki|Gençlik\s+Merkez|Güzel\s+Sanatlar\s+Üniversite|Müze|Kültür|Sanat|Mimarlık|Ofis|Şirket|Organize\s+Sanayi|Kongre\s+Merkezi|Köprüsü|Mahalle|Kavşağı))(?![^\n]{0,160}Bilgi\s+Ev\w*)(?![^\n.]{0,100}(?:Gülabibey|Karakeçili|Milönü|Bahabey|Mevlana\s+mahalle|Ferhatpaşa|Kayışdağı|İnönü|İçerenköy|Çamaşırcı|Mustafa Kemal|Aşık Veysel|Yeni Çamlıca))|(?<!\w)K[öo]pr[üu]l[üu](?!\w)(?=\s+(?:Mehmed|Mehmet|Ahmed|Ahmet|Ali|Muslih|Faz[ıi]l|S[üu]leyman|Saleh|Salih|[Öo]mer|H[üu]seyin|Paşa|Vezir|Sadrazam|Cami\w*|Külliye\w*|Saray\w*|Çeşme\w*|Hamam\w*|Medrese\w*|Türbe\w*|aile\w*|hanedan\w*|dönemi\w*|devri\w*)\b)"
-        r"|" + SULTANS_CTX_TR_OTTO + OTTO_V16_ADDS + OTTO_V17_ADDS + OTTO_V19_ADDS + OTTO_V20_ADDS + OTTO_V22_ADDS + OTTO_V23_ADDS + OTTO_V24_ADDS + OTTO_V26_ADDS + OTTO_V27_ADDS + ")"
+        r"|" + SULTANS_CTX_TR_OTTO + OTTO_V16_ADDS + OTTO_V17_ADDS + OTTO_V19_ADDS + OTTO_V20_ADDS + OTTO_V22_ADDS + OTTO_V23_ADDS + OTTO_V24_ADDS + OTTO_V26_ADDS + OTTO_V27_ADDS + OTTO_V28_ADDS + ")"
     ),
     'fr': (
         r"(ottoman\w*|osmanli\w*|janissaire\w*"
