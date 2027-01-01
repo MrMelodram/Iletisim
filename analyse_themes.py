@@ -423,7 +423,7 @@ OTTO_V23_ADDS = (
     r"|\bMirliva\s+Ahmet\s+Bey\s+Cami\w*"
     r"|\bSilahtar\s+Mustafa\s+Paşa\s+Kervan[sz]e?arayı\w*(?![^\n.]{0,200}(?:giydir|yardım|kıyafet|kırtasiye))"
     r"|\bBeykoz\s+Cam\s+ve\s+Billur\s+Müze\w*"
-    r"|\bEvliya\s+Çelebi\b(?!\s+(?:Üniversite|Okul|İlkokul|Ortaokul|Lise|Kültür\s+Merkez|Yerleşke\w*))"
+    r"|\bEvliya\s+Çelebi\b(?!\s+(?:Üniversite|Okul|İlkokul|Ortaokul|Lise|Teknik|Mesleki|Kültür\s+Merkez|Yerleşke\w*))"
     r"|\bGazi\s+Hüsrev\s+Bey\s+Cami\w*(?=[^\n.]{0,180}(?:tarihî|dua\s+programı))"
     r"|\bDuraklı\s+Cami\w*"
     r"|\b(?:Mostar\s+)?Karagöz\s+Bey\s+Medrese\w*"
@@ -452,7 +452,7 @@ OTTO_V24_ADDS = (
     r"|\bEkrem\s+İspir\s+Konağı\b"
     r"|\bSokullu\s+Mehmet\s+Paşa\s+Külliye\w*"
     r"|\bDulkadiroğulları\s+Konakları\b|\bDulkadiroğlu\s+Konağı\b"
-    r"|\b(?:Itr[iî]|İsmail\s+Dede\s+Efendi|Abd[üu]lkadir\s+Merag[ıi]|Dimitri(?:us|ie)?\s+Cantemir|Nas[ıi]r\s+Abd[üu]l[bc][aá]k[ıi]\s+Dede)\b(?=[^\n.]{0,220}(?:bestek|Mevlevi|musiki|musik|neyzen|hanende|el\s+yazması|kültür))"
+    r"|\b(?:Itr[iî](?!\s+Güzel\s+Sanatlar\s+Lise\w*)|İsmail\s+Dede\s+Efendi|Abd[üu]lkadir\s+Merag[ıi]|Dimitri(?:us|ie)?\s+Cantemir|Nas[ıi]r\s+Abd[üu]l[bc][aá]k[ıi]\s+Dede)\b(?=[^\n.]{0,220}(?:bestek|Mevlevi|musiki|musik|neyzen|hanende|el\s+yazması|kültür))"
     r"|\bSinop\s+(?:Tarihi\s+)?Cezaevi\w*(?=[^\n.]{0,240}(?:restor|müz|ziyaret|1887|hapishane))"
     r"|\bSanta\s+Harabeleri\b"
     r"|\bBuharalı\s+Şeyh\s+Şakir\s+Efendi\b(?=[\s\S]{0,500}(?:türbe|restorasyon))"
@@ -493,6 +493,22 @@ OTTO_V26_ADDS = (
 )
 
 
+OTTO_V27_ADDS = (
+    r"|\bÇanakkale['’](?:de|da)\s+ve\s+(?:Mill[îi]\s+)?Mücadele\w*\b"
+    r"|\byakın\s+tarihin\s+en\s+büyük\s+zafer\w*(?=[\s\S]{0,160}1915\s+Çanakkale\s+Köprüsü)"
+    r"|\bÇanakkale\s+ve\s+İstiklal\s+sava[şs]\w*\b"
+    r"|\bÇanakkale\s+Zaferi(?=\s*,\s*15\s+Temmuz\s+Demokrasi)"
+    r"|\bÇanakkale['’](?:de|da)\s+bizi\s+tan[ıi]d[ıi]larsa\b"
+    r"|\bÇanakkale\s+de\s+esas\s+i?tibarıyla\b"
+    r"|\bÇanakkale['’](?:ye|ya)\s+ve\s+(?:milli|mill[îi])\s+mücadele\w*\b"
+    r"|\bHalil\s+Rıfat\s+Paşa\b(?=[\s\S]{0,160}(?:1884|valilik|müze|restor))"
+    r"|\bTaşhan\b(?=[\s\S]{0,600}18\.\s*yüzyıl)"
+    r"|\bÇeşnigir\s+Cami\w*\b(?=[\s\S]{0,500}(?:Manisa|1400))"
+    r"|\bSungurlu\b(?=[\s\S]{0,800}Saat\s+Kulesi)(?=[\s\S]{0,800}1891)"
+    r"|\bMersin\b(?=[\s\S]{0,400}1865[\s\S]{0,200}deniz\s+feneri)"
+)
+
+
 REGEX_OTTO = {
     'tr': (
         r"((?<!Nurullah\s)(?<!aktaran\s)Osmanl[ıi](?!\s+tuğrası\s+bulunan\s+tablo\w*[^.]{0,120}hediye)(?!['’](?:in|ın|nın)\s+kendi\s+stadı)(?!\s+tokad\w*)(?!\s+tokatına\b)(?!\s+İmparatorlu[ğg]u\'?nu\s+yeni[dn]\w*)(?!cılık\b)(?!\s*,\s*şunları\b)(?!\s+(?:Aile\s+Yaşam\s+Merkez|macun|Park|köy))|Osman Gazi(?!\s*K[öo]pr[üu])(?![^\n.]{0,140}(?:Köpr\w*|Yüzer\s+Üretim\s+Platformu|Yüzer\s+platformu|Platform\w*|platform\w*|mürettebat|liman|Liman|Karadeniz|Sakarya|Gaz|gaz|yüzen|enerji|fabrika|personel|istemezük|Filyos|Zonguldak|görev\s+yeri|uğurlan|uğurlama))|Orhan Gazi\b(?!\s+K[öo]pr[üu])(?!\s+Camis\w*\s+önünde)(?!\s+türbeleri['’]?\w*\s+yanındaki)"
@@ -501,8 +517,8 @@ REGEX_OTTO = {
         r"|Kanuni Sultan S[üu]leyman(?!\s+(?:Anadolu\s+)?(?:Lise\w*|Ortaokul\w*|İlkokul\w*|Üniversite\w*|Hastane\w*|Kültür\s+Merkez\w*))|Kanunî"
         r"|Yıldırım Bayez[ıi]t|[Çç]elebi Mehmed"
         r"|Beyaz[ıi]t Camii|II\.?\s*Beyaz[ıi]t"
-        r"|Abd[üu]lhamid(?!\s+(?:Muhammed\s+)?(?:el-)?Dibeybe\b)(?!\s+Han\s+Sondaj\b)(?!\s+Han\b[^\n]{0,120}(?:sondaj|gemi|Ortaokul|İlkokul|Lise|Gelişim\s+Merkez))(?!\s+(?:Gül|Bilgen)\b)"         # PAS le PM libyen / le navire
-        r"|Abdulhamid(?!\s+(?:Muhammed\s+)?(?:el-)?Dibeybe\b)(?!\s+Han\s+Sondaj\b)(?!\s+Han\b[^\n]{0,120}(?:sondaj|gemi|Ortaokul|İlkokul|Lise|Gelişim\s+Merkez))(?!\s+(?:Gül|Bilgen)\b)"
+        r"|Abd[üu]lhamid(?!\s+(?:Muhammed\s+)?(?:el-)?Dibeybe\b)(?!\s+Han\s+Sondaj\b)(?!\s+Han\b[^\n]{0,120}(?:sondaj|gemi|Ortaokul|İlkokul|Lise|Gelişim\s+Merkez))(?!\s+(?:Gül|Bilgen)\b)(?!\s+Han\s+(?:Cami\w*(?:['’](?:de|da))?\s+(?:için|inşa|yapılacak|çalışmalar|benim\s+ilk|ülkemizde)|adına\s+yakışır))"         # PAS le PM libyen / le navire
+        r"|Abdulhamid(?!\s+(?:Muhammed\s+)?(?:el-)?Dibeybe\b)(?!\s+Han\s+Sondaj\b)(?!\s+Han\b[^\n]{0,120}(?:sondaj|gemi|Ortaokul|İlkokul|Lise|Gelişim\s+Merkez))(?!\s+(?:Gül|Bilgen)\b)(?!\s+Han\s+(?:Cami\w*(?:['’](?:de|da))?\s+(?:için|inşa|yapılacak|çalışmalar|benim\s+ilk|ülkemizde)|adına\s+yakışır))"
         r"|Abd[üu]lmecid(?! Tebbun)|Abdulmecid(?! Tebbun)"   # PAS le président algérien
         r"|(?<!bin )(?<!Prens )(?<!Dr. )(?<!Kral )Abd[üu]laziz(?!\s+(?:bin|Al\s+Saud|el-Suud|El\s+Suud|Kamilov|Sager|Alageel|Al-Khulaifi|Dino|Salman|Selman|Uluslararası|Bakan|Aydın|Yatkı|Yeniyol|İlhicri)\b)"
         r"|Vahdettin(?!\s+(?-i:[A-ZÇĞİÖŞÜ])\w*)"           # PAS "Vahdettin Özkan" (prénom)
@@ -515,7 +531,7 @@ REGEX_OTTO = {
         r"|Topkap[ıi]\s+Saray[ıi]?\w*(?![\s\S]{0,200}(?:en\s+çok\s+ziyaret\s+edilen|üçüncü\s+müze))"                          # palais ottoman
         r"|Sar[ıi]kam[ıi][şs]\s+(?:[Şş]ehit\w*|Harek\w*)"       # v10 : campagne de Sarıkamış (1914-15) et ses commémorations ; PAS la ville/route
         r"|dev[şs]irme(?=\s+(?:sistem\w*|usul\w*|ocağı|asker\w*|çocuk\w*|kanun\w*|yöntem\w*|toplama\w*))|(?<!\w)mimar\s+sinan(?!\w)(?!\s+(?:Üniversite|Hastane|Merkez|Okul|Ortaokul|İlkokul|Lise|Mesleki|Gençlik\s+Merkez|Güzel\s+Sanatlar\s+Üniversite|Müze|Kültür|Sanat|Mimarlık|Ofis|Şirket|Organize\s+Sanayi|Kongre\s+Merkezi|Köprüsü|Mahalle|Kavşağı))(?![^\n]{0,160}Bilgi\s+Ev\w*)(?![^\n.]{0,100}(?:Gülabibey|Karakeçili|Milönü|Bahabey|Mevlana\s+mahalle|Ferhatpaşa|Kayışdağı|İnönü|İçerenköy|Çamaşırcı|Mustafa Kemal|Aşık Veysel|Yeni Çamlıca))|(?<!\w)K[öo]pr[üu]l[üu](?!\w)(?=\s+(?:Mehmed|Mehmet|Ahmed|Ahmet|Ali|Muslih|Faz[ıi]l|S[üu]leyman|Saleh|Salih|[Öo]mer|H[üu]seyin|Paşa|Vezir|Sadrazam|Cami\w*|Külliye\w*|Saray\w*|Çeşme\w*|Hamam\w*|Medrese\w*|Türbe\w*|aile\w*|hanedan\w*|dönemi\w*|devri\w*)\b)"
-        r"|" + SULTANS_CTX_TR_OTTO + OTTO_V16_ADDS + OTTO_V17_ADDS + OTTO_V19_ADDS + OTTO_V20_ADDS + OTTO_V22_ADDS + OTTO_V23_ADDS + OTTO_V24_ADDS + OTTO_V26_ADDS + ")"
+        r"|" + SULTANS_CTX_TR_OTTO + OTTO_V16_ADDS + OTTO_V17_ADDS + OTTO_V19_ADDS + OTTO_V20_ADDS + OTTO_V22_ADDS + OTTO_V23_ADDS + OTTO_V24_ADDS + OTTO_V26_ADDS + OTTO_V27_ADDS + ")"
     ),
     'fr': (
         r"(ottoman\w*|osmanli\w*|janissaire\w*"
