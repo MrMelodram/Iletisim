@@ -524,6 +524,21 @@ OTTO_V28_ADDS = (
 )
 
 
+OTTO_V29_ADDS = (
+    r"|\bŞıh\s+Şahabettin\s+Cami\w*\b(?=[\s\S]{0,500}(?:restor|Hüyük|Tolca))"
+    r"|\bBeyaz[ıi]d\s+Cami\w*\s+Hünkar\s+Kasrı\b(?=[\s\S]{0,500}(?:restor|yangın))"
+    r"|\bOsmaneli\b(?=[\s\S]{0,500}tarihi\s+konak\w*[\s\S]{0,500}restor)"
+)
+
+
+OTTO_V30_ADDS = (
+    r"|\bOsman\s+Gazi\b(?=\s+ve\s+Orhan\s+Gazi\b[\s\S]{0,120}türbe)"
+    r"|\bSarıhacılar\b(?=[\s\S]{0,500}düğmeli\s+ev\w*[\s\S]{0,500}(?:300-400|restor))"
+    r"|\bKüçük\s+Minare\s+Cami\w*\b(?=[\s\S]{0,500}(?:Zile|500\s+yıl|restor))"
+    r"|\bSeferşah\s+Tarihi\s+Hamam\w*(?=[\s\S]{0,200}Kent\s+Müzesi)"
+)
+
+
 REGEX_OTTO = {
     'tr': (
         r"((?<!Nurullah\s)(?<!aktaran\s)Osmanl[ıi](?!\s+tuğrası\s+bulunan\s+tablo\w*[^.]{0,120}hediye)(?!['’](?:in|ın|nın)\s+kendi\s+stadı)(?!\s+tokad\w*)(?!\s+tokatına\b)(?!\s+İmparatorlu[ğg]u\'?nu\s+yeni[dn]\w*)(?!cılık\b)(?!\s*,\s*şunları\b)(?!\s+(?:Aile\s+Yaşam\s+Merkez|macun|Park|köy))|Osman Gazi(?!\s*K[öo]pr[üu])(?![^\n.]{0,140}(?:Köpr\w*|Yüzer\s+Üretim\s+Platformu|Yüzer\s+platformu|Platform\w*|platform\w*|mürettebat|liman|Liman|Karadeniz|Sakarya|Gaz|gaz|yüzen|enerji|fabrika|personel|istemezük|Filyos|Zonguldak|görev\s+yeri|uğurlan|uğurlama))|Orhan Gazi\b(?!\s+K[öo]pr[üu])(?!\s+Camis\w*\s+önünde)(?!\s+türbeleri['’]?\w*\s+yanındaki)"
@@ -545,8 +560,8 @@ REGEX_OTTO = {
         r"|İstanbul['’]un\s+(?:fethi\w*|kuşatma\w*)(?![^\n.]{0,120}(?:zulüm|r[öo]van[şs]|15\s+Temmuz|darbe|FETÖ|olduğu\s+gibi))|(?<!Zulüm )(?<!gönüllerin fethi )(?<![\w])1453(?![\w])(?!\s*['’]te\s+ba[şs]lad[ıi]\w*)(?!\s*['’](?:tün|ün|un|ın|in)\s+r[öo]van[şs][ıi]\w*)(?![^\n]{0,80}(?:konut|metrekarelik))"
         r"|Topkap[ıi]\s+Saray[ıi]?\w*(?![\s\S]{0,200}(?:en\s+çok\s+ziyaret\s+edilen|üçüncü\s+müze))"                          # palais ottoman
         r"|Sar[ıi]kam[ıi][şs]\s+(?:[Şş]ehit\w*|Harek\w*)"       # v10 : campagne de Sarıkamış (1914-15) et ses commémorations ; PAS la ville/route
-        r"|dev[şs]irme(?=\s+(?:sistem\w*|usul\w*|ocağı|asker\w*|çocuk\w*|kanun\w*|yöntem\w*|toplama\w*))|(?<!\w)mimar\s+sinan(?!\w)(?!\s+(?:Üniversite|Hastane|Merkez|Okul|Ortaokul|İlkokul|Lise|Mesleki|Gençlik\s+Merkez|Güzel\s+Sanatlar\s+Üniversite|Müze|Kültür|Sanat|Mimarlık|Ofis|Şirket|Organize\s+Sanayi|Kongre\s+Merkezi|Köprüsü|Mahalle|Kavşağı))(?![^\n]{0,160}Bilgi\s+Ev\w*)(?![^\n.]{0,100}(?:Gülabibey|Karakeçili|Milönü|Bahabey|Mevlana\s+mahalle|Ferhatpaşa|Kayışdağı|İnönü|İçerenköy|Çamaşırcı|Mustafa Kemal|Aşık Veysel|Yeni Çamlıca))|(?<!\w)K[öo]pr[üu]l[üu](?!\w)(?=\s+(?:Mehmed|Mehmet|Ahmed|Ahmet|Ali|Muslih|Faz[ıi]l|S[üu]leyman|Saleh|Salih|[Öo]mer|H[üu]seyin|Paşa|Vezir|Sadrazam|Cami\w*|Külliye\w*|Saray\w*|Çeşme\w*|Hamam\w*|Medrese\w*|Türbe\w*|aile\w*|hanedan\w*|dönemi\w*|devri\w*)\b)"
-        r"|" + SULTANS_CTX_TR_OTTO + OTTO_V16_ADDS + OTTO_V17_ADDS + OTTO_V19_ADDS + OTTO_V20_ADDS + OTTO_V22_ADDS + OTTO_V23_ADDS + OTTO_V24_ADDS + OTTO_V26_ADDS + OTTO_V27_ADDS + OTTO_V28_ADDS + ")"
+        r"|dev[şs]irme(?=\s+(?:sistem\w*|usul\w*|ocağı|asker\w*|çocuk\w*|kanun\w*|yöntem\w*|toplama\w*))|(?<!\w)mimar\s+sinan(?!\w)(?!['’]?\s+ismi\s+verilen\s+Tasarım\s+ve\s+Beceri\s+Atölye\w*)(?!\s+(?:Üniversite|Hastane|Merkez|Okul|Ortaokul|İlkokul|Lise|Mesleki|Gençlik\s+Merkez|Güzel\s+Sanatlar\s+Üniversite|Müze|Kültür|Sanat|Mimarlık|Ofis|Şirket|Organize\s+Sanayi|Kongre\s+Merkezi|Köprüsü|Mahalle|Kavşağı))(?![^\n]{0,160}Bilgi\s+Ev\w*)(?![^\n.]{0,100}(?:Gülabibey|Karakeçili|Milönü|Bahabey|Mevlana\s+mahalle|Ferhatpaşa|Kayışdağı|İnönü|İçerenköy|Çamaşırcı|Mustafa Kemal|Aşık Veysel|Yeni Çamlıca))|(?<!\w)K[öo]pr[üu]l[üu](?!\w)(?=\s+(?:Mehmed|Mehmet|Ahmed|Ahmet|Ali|Muslih|Faz[ıi]l|S[üu]leyman|Saleh|Salih|[Öo]mer|H[üu]seyin|Paşa|Vezir|Sadrazam|Cami\w*|Külliye\w*|Saray\w*|Çeşme\w*|Hamam\w*|Medrese\w*|Türbe\w*|aile\w*|hanedan\w*|dönemi\w*|devri\w*)\b)"
+        r"|" + SULTANS_CTX_TR_OTTO + OTTO_V16_ADDS + OTTO_V17_ADDS + OTTO_V19_ADDS + OTTO_V20_ADDS + OTTO_V22_ADDS + OTTO_V23_ADDS + OTTO_V24_ADDS + OTTO_V26_ADDS + OTTO_V27_ADDS + OTTO_V28_ADDS + OTTO_V29_ADDS + OTTO_V30_ADDS + ")"
     ),
     'fr': (
         r"(ottoman\w*|osmanli\w*|janissaire\w*"
@@ -655,7 +670,7 @@ _VENUE_MODERN_FULL = re.compile(
     r'|Ayasofya)',
     re.IGNORECASE,
 )
-_VENUE_HISTORICAL_CTX = re.compile(r'tarihî\s+kışla|kültürel\s+miras|19\.\s*yüzyıl|medrese|Farsça|tarihî\s+ve\s+kültürel\s+önem|vakıf\s+eser|mahya|At\s+Rampas|padişah|tebdili\s+kıyafet|Adalet\s+Kulesi|tarihî\s+Darphane|resim\s+müzesi|restorasyon\s+sonrası|eski\s+müdire|Karahisari|el\s+yazması|minyatür|Topkap[ıi]\s+Saray\w*\s+Saat\s+Müze|Topkap[ıi]\s+Saray\w*\s+Darphane-i\s+Amire|ziyaretçi\s+kabul|yeniden\s+ziyarete|tarihi\s+kasırlar|müzecilik\s+kriterleri|Kurşunlu[\s\S]{0,300}Nevşehir[\s\S]{0,300}(?:turizme\s+kazand|restorasyon)', re.IGNORECASE)
+_VENUE_HISTORICAL_CTX = re.compile(r'tarihî\s+kışla|kültürel\s+miras|19\.\s*yüzyıl|medrese|Farsça|tarihî\s+ve\s+kültürel\s+önem|vakıf\s+eser|mahya|At\s+Rampas|padişah|tebdili\s+kıyafet|Adalet\s+Kulesi|tarihî\s+Darphane|resim\s+müzesi|restorasyon\s+sonrası|eski\s+müdire|Karahisari|el\s+yazması|minyatür|Topkap[ıi]\s+Saray\w*\s+Saat\s+Müze|Topkap[ıi]\s+Saray\w*\s+Darphane-i\s+Amire|ziyaretçi\s+kabul|yeniden\s+ziyarete|tarihi\s+kasırlar|müzecilik\s+kriterleri|Kurşunlu[\s\S]{0,300}Nevşehir[\s\S]{0,300}(?:turizme\s+kazand|restorasyon)|Diyarbakır[\s\S]{0,300}Kurşunlu[\s\S]{0,300}cuma\s+namaz', re.IGNORECASE)
 _VENUE_MODERN_CTX = re.compile(
     r'görüş|kabul|yemek|kahvaltı|toplantı|zirve|konferans|müzakere|'
     r'canlı\s+bağlantı|video|helikopter|karşıl|ağırlad|misafir|hediye|takdim|'
